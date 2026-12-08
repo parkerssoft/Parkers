@@ -215,8 +215,9 @@ export function Settings() {
             <dl className="adm-dl">
               <div><dt>Status</dt><dd>{info.mail.ok ? 'Connected to the mail server' : `Not working: ${info.mail.reason}`}</dd></div>
               <div><dt>Sends to</dt><dd>{info.notifyTo.join(', ')}</dd></div>
+              {info.yourIp && <div><dt>Your address (as the server sees it)</dt><dd>{info.yourIp}</dd></div>}
             </dl>
-            <p className="adm-field-hint">Email settings (Zoho SMTP user, app password, recipients) are set as server environment variables for security. See the deployment guide.</p>
+            <p className="adm-field-hint">Email settings (SMTP user, app password, recipients) are set in the server’s .env file for security. See the deployment guide. “Your address” should match your own internet address (search “what is my IP”); if it shows a server address instead, adjust TRUST_PROXY.</p>
             <button type="button" className="adm-btn adm-btn-primary" onClick={test} disabled={sending}>{sending ? 'Sending…' : 'Send a test email'}</button>
           </>
         )}

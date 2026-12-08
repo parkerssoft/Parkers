@@ -15,7 +15,7 @@ import { PAGE_SEO, SITE_URL } from '../src/seo.js'
 import { findProduct, getActiveProducts } from './products.js'
 
 const app = express()
-app.set('trust proxy', 1) // behind Hostinger's / any reverse proxy: real client IP + secure cookies
+app.set('trust proxy', config.trustProxy) // proxies in front (TRUST_PROXY): real visitor IP for rate limits + secure cookies
 app.disable('x-powered-by')
 
 app.use(

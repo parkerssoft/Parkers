@@ -44,7 +44,8 @@ export function excerptFrom(md = '', length = 220) {
   return text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text
 }
 
-export const clientIp = (req) => (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || null
+// Visitor IP as resolved by Express from TRUST_PROXY (a raw X-Forwarded-For value could be faked)
+export const clientIp = (req) => req.ip || req.socket.remoteAddress || null
 
 export const escapeHtml = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])

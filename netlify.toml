@@ -1,0 +1,24 @@
+# Netlify: builds the React website. The Node.js backend runs on our own server
+# (api.parkersconsultings.com); dist/_redirects (generated at build) forwards /api, /uploads and
+# /sitemap.xml to it and keeps the old WordPress addresses redirecting. See DEPLOYMENT.md.
+[build]
+  command = "npm run build:netlify"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  # Backend address used by the redirects. Change here or in Netlify → Site settings → Environment variables.
+  API_ORIGIN = "https://api.parkersconsultings.com"
+
+# Built files have unique names, so browsers can keep them for a year
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"

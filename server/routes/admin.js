@@ -1044,7 +1044,7 @@ adminRouter.get('/system', requireRole('admin'), wrap(async (req, res) => {
   } catch (err) {
     mail = { ok: false, reason: err.message }
   }
-  res.json({ mail, notifyTo: config.mail.notifyTo, uploadDir: path.basename(config.uploadDir) })
+  res.json({ mail, notifyTo: config.mail.notifyTo, uploadDir: path.basename(config.uploadDir), yourIp: req.ip, trustProxy: config.trustProxy })
 }))
 
 adminRouter.post('/system/test-email', requireRole('admin'), wrap(async (req, res) => {

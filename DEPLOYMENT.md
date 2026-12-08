@@ -9,7 +9,91 @@ One Node.js app serves everything:
 | `/admin` | Admin portal: leads, blog, social & resources, team, activity log |
 | `/uploads/...` | Images uploaded from the blog editor |
 
-Stack: Node.js 20+, Express, MySQL/MariaDB, Zoho Mail SMTP.
+Stack: Node.js 20+, Express, MySQL/MariaDB, SMTP email (Gmail or Zoho).
+
+---
+
+## Our setup: website on Netlify, backend on our own Windows server
+
+```
+Visitor → www.parkersconsultings.com (Netlify: website files)
+            │  /api/*, /uploads/*, /sitemap.xml are forwarded by Netlify
+            ▼
+          api.parkersconsultings.com (Cloudflare Tunnel, https)
+            ▼
+          Windows server: Node.js backend (port 4000) → MySQL
+```
+
+If the server is down, the website pages still open (built-in content), but forms, the admin portal,
+blog, gallery, branches and uploaded photos need the server.
+
+### A. Windows server (Remote Desktop, PowerShell as Administrator)
+
+1. **Install** (default options): Node.js 20 LTS (nodejs.org), Git for Windows, MySQL 8 (MySQL Installer → Server only; note the root password), and NSSM (nssm.cc; copy `nssm.exe` to `C:\Windows`). IIS and Caddy are **not** needed.
+2. **Database**, in *MySQL 8.0 Command Line Client*:
+   ```sql
+   CREATE DATABASE parkers_website CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'parkers'@'localhost' IDENTIFIED BY 'choose-a-strong-password';
+   GRANT ALL PRIVILEGES ON parkers_website.* TO 'parkers'@'localhost';
+   ```
+3. **Code**:
+   ```powershell
+   git clone https://github.com/parkerssoft/Parkers.git C:\parkers
+   cd C:\parkers
+   npm ci
+   mkdir C:\parkers-data\uploads, C:\parkers-data\logs
+   ```
+4. **Settings**: create `C:\parkers\.env` from `.env.example` with `NODE_ENV=production`, `PORT=4000`,
+   `TRUST_PROXY=2`, `SITE_URL=https://www.parkersconsultings.com`, the database user above,
+   `UPLOAD_DIR=C:\parkers-data\uploads`, a long random `JWT_SECRET`
+   (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) and the SMTP settings
+   (Gmail: `smtp.gmail.com`, port 465, full Gmail address as `SMTP_USER`, a Gmail **App Password** as `SMTP_PASS`).
+5. **Tables and first admin**:
+   ```powershell
+   npm run db:migrate
+   npm run admin:create -- --email info@parkersconsultings.com --name "Parker's Admin"
+   ```
+6. **Run as a Windows service** (starts again after a reboot):
+   ```powershell
+   nssm install ParkersAPI "C:\Program Files\nodejs\node.exe" "server\index.js"
+   nssm set ParkersAPI AppDirectory C:\parkers
+   nssm set ParkersAPI AppStdout C:\parkers-data\logs\api.log
+   nssm set ParkersAPI AppStderr C:\parkers-data\logs\api-error.log
+   nssm start ParkersAPI
+   ```
+   Check: `http://localhost:4000/api/products` on the server shows the product list.
+
+### B. Cloudflare Tunnel (api.parkersconsultings.com)
+
+1. Cloudflare → DNS: delete any existing `api` record.
+2. Zero Trust → Networks → Tunnels → **Create a tunnel** → Cloudflared → name `parkers-api` → Windows:
+   install cloudflared and run the install command it shows (PowerShell as Administrator).
+3. Public hostname: subdomain `api`, domain `parkersconsultings.com`, type **HTTP**, URL `localhost:4000`.
+4. Check from any device: `https://api.parkersconsultings.com/api/products`.
+
+No ports need to be opened on the server's firewall.
+
+### C. Netlify (website)
+
+1. Netlify → **Add new site → Import from Git** → GitHub → `parkerssoft/Parkers`, branch `main`.
+   Build settings come from `netlify.toml` (command `npm run build:netlify`, publish folder `dist`).
+2. The build writes `dist/_redirects` from `server/redirects.js`: old WordPress addresses (301),
+   forwarding of `/api`, `/uploads` and `/sitemap.xml` to `API_ORIGIN`, and the page fallback.
+3. Every push to `main` redeploys the website.
+4. After going live, open **Admin → Website settings**: “Your address (as the server sees it)” must be your
+   own internet address. If it shows a server address, change `TRUST_PROXY` in the server's `.env` and restart.
+
+### D. Updating the backend later
+
+```powershell
+cd C:\parkers
+git pull
+npm ci
+npm run db:migrate
+nssm restart ParkersAPI
+```
+
+Back up nightly: the database (`mysqldump parkers_website`) and `C:\parkers-data\uploads`.
 
 ---
 
