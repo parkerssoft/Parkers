@@ -27,6 +27,9 @@ export const config = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'parkers_website',
+    // Local socket file (e.g. /var/run/mysqld/mysqld.sock on Ubuntu). When set it is used instead of
+    // host/port; MySQL 8 then accepts its default password method without TLS.
+    ...(process.env.DB_SOCKET ? { socketPath: process.env.DB_SOCKET } : {}),
   },
 
   jwtSecret: isProd ? required('JWT_SECRET') : process.env.JWT_SECRET || 'dev-only-secret-change-me',
