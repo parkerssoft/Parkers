@@ -16,7 +16,7 @@ Stack: Node.js 20+, Express, MySQL/MariaDB, SMTP email (Gmail or Zoho).
 ## Our setup: website on Netlify, backend on our own Windows server
 
 ```
-Visitor → www.parkersconsultings.com (Netlify: website files)
+Visitor → parkersconsultings.com (Netlify: website files; www redirects to it)
             │  /api/*, /uploads/*, /sitemap.xml are forwarded by Netlify
             ▼
           api.parkersconsultings.com (Cloudflare Tunnel, https)
@@ -44,7 +44,7 @@ blog, gallery, branches and uploaded photos need the server.
    mkdir C:\parkers-data\uploads, C:\parkers-data\logs
    ```
 4. **Settings**: create `C:\parkers\.env` from `.env.example` with `NODE_ENV=production`, `PORT=4000`,
-   `TRUST_PROXY=2`, `SITE_URL=https://www.parkersconsultings.com`, the database user above,
+   `TRUST_PROXY=2`, `SITE_URL=https://parkersconsultings.com` (no www, same as the old site), the database user above,
    `UPLOAD_DIR=C:\parkers-data\uploads`, a long random `JWT_SECRET`
    (`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`) and the SMTP settings
    (Gmail: `smtp.gmail.com`, port 465, full Gmail address as `SMTP_USER`, a Gmail **App Password** as `SMTP_PASS`).

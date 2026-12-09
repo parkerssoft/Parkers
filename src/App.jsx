@@ -2874,6 +2874,14 @@ function CategoryPage({ category, go }) {
 
 // Inner Pages (Products, About, DSA, Blog, Contact, Team)
 const standardPagePaths = ['/', '/products', '/about-us', '/dsa', '/loan', '/insurance', '/blog', '/contact', '/team', '/emi-calculator', '/privacy-policy', '/grievance-redressal-mechanism', '/gallery']
+// Old WordPress links end with a slash (/home-loan/): show the page and tidy the address bar
+function currentPath() {
+  const { pathname, search, hash } = window.location
+  const clean = (pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname).toLowerCase() || '/'
+  if (clean !== pathname) window.history.replaceState(window.history.state, '', clean + search + hash)
+  return clean
+}
+
 const isRoute = (path) => standardPagePaths.includes(path) || /^\/blog\/[a-z0-9-]+$/.test(path) || /^\/[a-z0-9-]+$/.test(path)
 
 function NotFound({ go }) {
@@ -3210,7 +3218,8 @@ function App() {
     return () => document.removeEventListener('click', onClick)
   }, [])
 
-  const initialPath = isRoute(window.location.pathname) ? window.location.pathname : '/'
+  const startPath = currentPath()
+  const initialPath = isRoute(startPath) ? startPath : '/'
   const [activePage, setActivePage] = useState(initialPath)
 
   useEffect(() => {
@@ -3226,7 +3235,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const syncPath = () => setActivePage(isRoute(window.location.pathname) ? window.location.pathname : '/')
+    const syncPath = () => { const p = currentPath(); setActivePage(isRoute(p) ? p : '/') }
     window.addEventListener('popstate', syncPath)
     return () => window.removeEventListener('popstate', syncPath)
   }, [])
