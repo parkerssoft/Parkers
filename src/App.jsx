@@ -1717,7 +1717,7 @@ const journeySteps = [
 ]
 
 const journeyHighlights = [
-  { value: '150+', label: 'Lenders compared' },
+  { value: '250+', label: 'Lenders compared' },
   { value: 'Free', label: 'Advisory for borrowers' },
   { value: '1', label: 'Dedicated loan manager' },
 ]

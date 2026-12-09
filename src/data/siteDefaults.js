@@ -25,10 +25,10 @@ export const defaultSiteSettings = {
   stats: {
     foundedYear: 2004,
     years: 20,
-    cities: 150,
+    cities: 250,
     states: 20,
     branches: 100,
-    partnerBanks: 30,
+    partnerBanks: 150,
     insurancePartners: 20,
     rating: '4.9',
     borrowers: '50,000',

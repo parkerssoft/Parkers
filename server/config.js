@@ -17,6 +17,9 @@ export const config = {
   // How many proxies sit in front of the server (used to find the visitor's real address).
   // 1 = one reverse proxy (default). Netlify → Cloudflare Tunnel → server = 2.
   trustProxy: Number(process.env.TRUST_PROXY || 1),
+  // Visitor IP behind Netlify + Cloudflare (see server/clientIp.js)
+  netlifyProxySecret: process.env.NETLIFY_PROXY_SECRET || '',
+  behindCloudflare: process.env.CLOUDFLARE === 'true',
   siteUrl: (process.env.SITE_URL || 'http://localhost:5173').replace(/\/$/, ''),
   // Extra origins allowed to call the API from a browser (comma-separated), e.g. a separate front-end domain
   corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),

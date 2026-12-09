@@ -13,10 +13,12 @@ import { escapeHtml } from './util.js'
 import { legacyRedirects } from './redirects.js'
 import { PAGE_SEO, SITE_URL } from '../src/seo.js'
 import { findProduct, getActiveProducts } from './products.js'
+import { resolveClientIp } from './clientIp.js'
 
 const app = express()
 app.set('trust proxy', config.trustProxy) // proxies in front (TRUST_PROXY): real visitor IP for rate limits + secure cookies
 app.disable('x-powered-by')
+app.use(resolveClientIp) // real visitor IP behind Netlify / Cloudflare, before any rate limit
 
 app.use(
   helmet({

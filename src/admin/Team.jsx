@@ -215,7 +215,7 @@ export function Settings() {
             <dl className="adm-dl">
               <div><dt>Status</dt><dd>{info.mail.ok ? 'Connected to the mail server' : `Not working: ${info.mail.reason}`}</dd></div>
               <div><dt>Sends to</dt><dd>{info.notifyTo.join(', ')}</dd></div>
-              {info.yourIp && <div><dt>Your address (as the server sees it)</dt><dd>{info.yourIp}</dd></div>}
+              {info.yourIp && <div><dt>Your address (as the server sees it)</dt><dd>{info.yourIp}{info.ipSource ? ` · via ${info.ipSource}` : ''}</dd></div>}
             </dl>
             <p className="adm-field-hint">Email settings (SMTP user, app password, recipients) are set in the server’s .env file for security. See the deployment guide. “Your address” should match your own internet address (search “what is my IP”); if it shows a server address instead, adjust TRUST_PROXY.</p>
             <button type="button" className="adm-btn adm-btn-primary" onClick={test} disabled={sending}>{sending ? 'Sending…' : 'Send a test email'}</button>
@@ -337,7 +337,7 @@ function StatsForm() {
   return (
     <form className="adm-card adm-form" onSubmit={save}>
       <h2 className="adm-subtitle">Company figures</h2>
-      <p className="adm-field-hint">These numbers appear in several places on the website; change them once here. Numbers are shown with a “+”, e.g. 150 → 150+.</p>
+      <p className="adm-field-hint">These numbers appear in several places on the website; change them once here. Numbers are shown with a “+”, e.g. 250 → 250+.</p>
       <div className="adm-stats-form">
         {STAT_FIELDS.map(([key, label, hint, type]) => (
           <Field key={key} label={label} hint={hint}>

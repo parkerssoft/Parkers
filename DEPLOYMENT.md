@@ -69,7 +69,7 @@ blog, gallery, branches and uploaded photos need the server.
 2. Zero Trust → Networks → Tunnels → **Create a tunnel** → Cloudflared → name `parkers-api` → Windows:
    install cloudflared and run the install command it shows (PowerShell as Administrator).
 3. Public hostname: subdomain `api`, domain `parkersconsultings.com`, type **HTTP**, URL `localhost:4000`.
-4. Check from any device: `https://api.parkersconsultings.com/api/products`.
+4.   
 
 No ports need to be opened on the server's firewall.
 

@@ -1044,7 +1044,7 @@ adminRouter.get('/system', requireRole('admin'), wrap(async (req, res) => {
   } catch (err) {
     mail = { ok: false, reason: err.message }
   }
-  res.json({ mail, notifyTo: config.mail.notifyTo, uploadDir: path.basename(config.uploadDir), yourIp: req.ip, trustProxy: config.trustProxy,
+  res.json({ mail, notifyTo: config.mail.notifyTo, uploadDir: path.basename(config.uploadDir), yourIp: req.ip, ipSource: req.ipSource, trustProxy: config.trustProxy,
     // Proxy chain as received (admins only), to choose TRUST_PROXY correctly
     proxyChain: { forwardedFor: req.get('x-forwarded-for') || null, cfConnectingIp: req.get('cf-connecting-ip') || null, netlifyClientIp: req.get('x-nf-client-connection-ip') || null, socket: req.socket.remoteAddress } })
 }))

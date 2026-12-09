@@ -85,12 +85,12 @@ export const defaultResources = {
     },
     {
       tag: "MILESTONE",
-      title: "Parker’s Now Serves Borrowers Across 150+ Indian Cities",
+      title: "Parker’s Now Serves Borrowers Across 250+ Indian Cities",
       meta: "LinkedIn Post · 3.4K Likes",
       bg: "linear-gradient(155deg, #C8A65A 0%, #8A6A2A 45%, #031C45 100%)",
       btnText: "View Post",
       url: "https://www.linkedin.com",
-      desc: "Celebrating 20+ years of empowering Indian borrowers and enterprise growth through 150+ premier banking partners."
+      desc: "Celebrating 20+ years of empowering Indian borrowers and enterprise growth through 250+ premier banking partners."
     },
     {
       tag: "CREDIT SCORE",

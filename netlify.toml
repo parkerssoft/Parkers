@@ -7,8 +7,36 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # Backend address used by the redirects. Change here or in Netlify → Site settings → Environment variables.
-  API_ORIGIN = "https://api.parkersconsultings.com"
+
+# Backend server, proxied so the website and API share one domain. "signed" makes Netlify add an
+# x-nf-sign header signed with the API_SIGNATURE_TOKEN environment variable (Netlify → Environment
+# variables); the server checks it with NETLIFY_PROXY_SECRET (same value) to trust the visitor's IP.
+# The old WordPress 301s are in dist/_redirects (generated at build), which Netlify applies first.
+[[redirects]]
+  from = "/api/*"
+  to = "https://api.parkersconsultings.com/api/:splat"
+  status = 200
+  force = true
+  signed = "API_SIGNATURE_TOKEN"
+
+[[redirects]]
+  from = "/uploads/*"
+  to = "https://api.parkersconsultings.com/uploads/:splat"
+  status = 200
+  force = true
+  signed = "API_SIGNATURE_TOKEN"
+
+[[redirects]]
+  from = "/sitemap.xml"
+  to = "https://api.parkersconsultings.com/sitemap.xml"
+  status = 200
+  force = true
+
+# Every other address → the React app
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 
 # Built files have unique names, so browsers can keep them for a year
 [[headers]]

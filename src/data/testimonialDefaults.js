@@ -31,7 +31,7 @@ export const defaultTestimonials = [
     role: 'Channel DSA Partner',
     product: 'Parker’s DSA Network',
     stars: 5,
-    quote: 'Partnering with Parker’s as a DSA expanded my portfolio overnight with 150+ banks. Transparent commissions, on-time payouts, and dedicated back-office support.',
+    quote: 'Partnering with Parker’s as a DSA expanded my portfolio overnight with 250+ banks. Transparent commissions, on-time payouts, and dedicated back-office support.',
   },
   {
     name: 'Pooja Agarwal',
