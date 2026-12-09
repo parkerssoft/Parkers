@@ -6,7 +6,7 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   # Backend address used by the redirects. Change here or in Netlify → Site settings → Environment variables.
   API_ORIGIN = "https://api.parkersconsultings.com"
 
