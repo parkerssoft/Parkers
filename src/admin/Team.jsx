@@ -147,6 +147,7 @@ const ACTION_LABELS = {
   gallery_update: 'Updated a gallery photo',
   gallery_reorder: 'Reordered gallery photos',
   gallery_delete: 'Deleted a gallery photo',
+  branches_toggle: 'Switched the branch section on/off',
   live_update_toggle: 'Switched the Live Update strip on/off',
   resource_tabs_update: 'Changed which Social & Resources tabs are shown',
 }

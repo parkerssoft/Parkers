@@ -119,6 +119,24 @@ export default function Branches({ user }) {
   const load = useCallback(() => api('/branches').then(setRows).catch((e) => setMsg({ tone: 'error', text: e.message })), [])
   useEffect(() => { load() }, [load])
 
+  const [shown, setShown] = useState(null) // whole section on the DSA page: null while loading
+  const [savingShown, setSavingShown] = useState(false)
+  useEffect(() => {
+    api('/settings/site').then((s) => setShown(s.showBranches)).catch((e) => setMsg({ tone: 'error', text: e.message }))
+  }, [])
+  const saveShown = async (enabled) => {
+    setSavingShown(true)
+    try {
+      await api('/settings/show-branches', { method: 'PUT', body: { enabled } })
+      setShown(enabled)
+      setMsg({ tone: 'success', text: enabled ? 'The branch section is now shown on the DSA page.' : 'The branch section is now hidden from the DSA page.' })
+    } catch (err) {
+      setMsg({ tone: 'error', text: err.message })
+    } finally {
+      setSavingShown(false)
+    }
+  }
+
   const regions = useMemo(() => [...new Set((rows || []).map((b) => b.region))], [rows])
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase()
@@ -136,7 +154,7 @@ export default function Branches({ user }) {
     try {
       if (editing === 'new') await api('/branches', { method: 'POST', body: form })
       else await api(`/branches/${editing}`, { method: 'PUT', body: form })
-      setMsg({ tone: 'success', text: 'Saved. The DSA page shows the updated branch.' })
+      setMsg({ tone: 'success', text: shown === false ? 'Saved. The branch section is currently hidden from the DSA page.' : 'Saved. The DSA page shows the updated branch.' })
       cancel()
       load()
     } catch (err) {
@@ -218,6 +236,19 @@ export default function Branches({ user }) {
         </div>
       </div>
       <p className="adm-muted">The “Find a Parker’s office near you” directory on the DSA page. Phone numbers are never shown; “Reports to” stays internal.</p>
+
+      {shown !== null && (
+        <div className="adm-card adm-strip-switch">
+          <label className="adm-switch">
+            <input type="checkbox" checked={shown} disabled={savingShown} onChange={(e) => saveShown(e.target.checked)} />
+            <span className="adm-switch-track" aria-hidden="true" />
+            <span>
+              <b>{shown ? 'Branch section is ON' : 'Branch section is OFF'}</b>
+              <small>{shown ? 'Shown on the DSA page. Switch off to hide the whole section.' : 'The whole section is hidden from the website. Your branches are kept for later.'}</small>
+            </span>
+          </label>
+        </div>
+      )}
 
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       {editing === 'new' && formEl}

@@ -557,6 +557,16 @@ adminRouter.put('/settings/resource-tabs', wrap(async (req, res) => {
   res.json({ ok: true })
 }))
 
+// Whole branch directory on the DSA page on/off: editors can change it with the branches
+adminRouter.put('/settings/show-branches', wrap(async (req, res) => {
+  const { data, error } = validate(z.object({ enabled: z.boolean() }), req.body)
+  if (error) return bad(res, error)
+  const current = await getSiteSettings()
+  await saveSiteSettings({ ...current, showBranches: data.enabled })
+  await logActivity(req, 'branches_toggle', 'settings', null, data.enabled ? 'Branch section shown' : 'Branch section hidden')
+  res.json({ ok: true })
+}))
+
 // Live Update strip on/off and button text: editors can change these with the messages
 adminRouter.put('/settings/live-update', wrap(async (req, res) => {
   const { data, error } = validate(

@@ -199,7 +199,9 @@ publicRouter.get('/products', async (req, res, next) => {
 // ---- Branch network (no phone numbers or internal reporting lines) ----
 publicRouter.get('/branches', async (req, res, next) => {
   try {
-    const rows = await query('SELECT id, region, city, pincode, kind, person, email, address FROM branches WHERE is_active = 1 ORDER BY sort_order, id')
+    // Section switched off in the admin: send nothing, so the contacts are not public either
+    const { showBranches } = await getSiteSettings()
+    const rows = !showBranches ? [] : await query('SELECT id, region, city, pincode, kind, person, email, address FROM branches WHERE is_active = 1 ORDER BY sort_order, id')
     res.set('Cache-Control', 'no-cache')
     res.json(rows)
   } catch (err) {

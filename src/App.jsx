@@ -930,8 +930,7 @@ function BranchCard({ b }) {
   )
 }
 
-function BranchNetwork() {
-  const { loading, rows } = useBranches()
+function BranchNetwork({ loading, rows }) {
   const [region, setRegion] = useState('')
   const [q, setQ] = useState('')
   const [limit, setLimit] = useState(BRANCH_PAGE)
@@ -944,7 +943,6 @@ function BranchNetwork() {
   }, [rows, region, q])
   useEffect(() => { setLimit(BRANCH_PAGE) }, [region, q])
 
-  if (!loading && !rows.length) return null
   const visible = filtered.slice(0, limit)
   const groups = []
   for (const b of visible) {
@@ -1197,7 +1195,7 @@ function DsaPage({ go }) {
   const site = useSite()
   const { loanCategories, insuranceCategories } = useCatalog()
   const st = site.stats
-  const { rows: branches } = useBranches()
+  const { loading: branchesLoading, rows: branches } = useBranches()
   const [openFaq, setOpenFaq] = useState(0)
   const [applyOpen, setApplyOpen] = useState(false)
   // The banner button (rendered by InnerPage) opens the pop-up through this event
@@ -1292,9 +1290,12 @@ function DsaPage({ go }) {
         </div>
       </section>
 
-      <section className="section-pad dsa-branches">
-        <BranchNetwork />
-      </section>
+      {/* No rows when there are no branches or the section is switched off in /admin → Branches */}
+      {(branchesLoading || branches.length > 0) && (
+        <section className="section-pad dsa-branches">
+          <BranchNetwork loading={branchesLoading} rows={branches} />
+        </section>
+      )}
 
       <section className="section-pad">
         <div className="dsa-cta">
