@@ -45,7 +45,7 @@ export const INSURERS = {
   care: { name: 'Care Insurance', logo: '/insurance_logo/care health insurance.png', type: 'Health Insurance' },
   star: { name: 'Star Health', type: 'Health Insurance' },
   adityaBirla: { name: 'Aditya Birla Health Insurance', logo: '/insurance_logo/Aditya birlaa.png', type: 'Health Insurance' },
-  manipalCigna: { name: 'ManipalCigna Health Insurance', type: 'Health Insurance' },
+  manipalCigna: { name: 'Manipal Cigma Health Insurance', type: 'Health Insurance' },
   nivaBupa: { name: 'Niva Bupa Health Insurance', logo: '/insurance_logo/Niva.png', type: 'Health Insurance' },
   axisMax: { name: 'Axis Max Life Insurance', logo: '/insurance_logo/MAX.png', type: 'Life Insurance' },
   bajajLife: { name: 'Bajaj Life Insurance', logo: '/insurance_logo/Bajaj life.png', type: 'Life Insurance' },
@@ -550,7 +550,7 @@ export const insuranceCategories = [
     icon: 'heart',
     seo: {
       title: 'Health Insurance for Family & Parents: Compare Plans | Parker’s',
-      description: 'Compare health insurance plans from Star Health, Care, Niva Bupa, Aditya Birla, ManipalCigna and more. Cashless hospitalisation and free advice from Parker’s.',
+      description: 'Compare health insurance plans from Star Health, Care, Niva Bupa, Aditya Birla, Manipal Cigma and more. Cashless hospitalisation and free advice from Parker’s.',
     },
     shortDesc: 'Cashless cover for you and your family',
     heroTag: 'CASHLESS HOSPITALISATION · TAX BENEFIT UNDER 80D',
