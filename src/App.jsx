@@ -14,6 +14,7 @@ import { INDIA_VIEWBOX, indiaStates, presenceCities, presenceStates, project } f
 import { apiGet, submitLead } from './api.js'
 import { defaultResources } from './data/resourcesDefaults.js'
 import { defaultAnnouncements } from './data/announcementDefaults.js'
+import { INSURERS } from './categoryData.js'
 import { defaultSiteSettings, mergeSiteSettings, telHref, whatsappHref } from './data/siteDefaults.js'
 import { THUMBNAIL_STYLE, cardVideoId, youtubeThumb } from './data/resourceStyles.js'
 import { GRIEVANCE_OFFICER, legalPages } from './data/legalPages.js'
@@ -802,6 +803,11 @@ const allInsurerLogos = [
   ['Zuno General Insurance', 'Zuno.png'],
   ['Ageas Federal Life', 'Ageas.png'],
   ['Pramerica Life Insurance', 'pramerica.png'],
+  ['Star Health Insurance', 'Star health.png'],
+  ['ManipalCigna Health Insurance', 'ManipalCigna Health Insurance.png'],
+  ['Shriram General Insurance', 'Shriram General Insurance.png'],
+  ['IndusInd General Insurance', 'IndusInd Insurance.png'],
+  ['United India Insurance', 'United inurance.png'],
 ].map(([name, file]) => ({ name, file: `/insurance_logo/${file}` }))
 
 // "Our Partners" grid with Banks & NBFCs / Insurance tabs
@@ -876,8 +882,12 @@ function PartnerLogo({ file, name, base = 40 }) {
   )
 }
 
+// Products saved in the admin before an insurer had a logo file store no logo: look it up by name
+const insurerLogoByName = Object.fromEntries(Object.values(INSURERS).map((p) => [p.name, p.logo]))
+
 // Bank logo for rate tables; shows an initials badge when no logo file is available
-function BankLogo({ name, file }) {
+function BankLogo({ name, file: savedFile }) {
+  const file = savedFile || insurerLogoByName[name]
   const [failed, setFailed] = useState(false)
   if (!file || failed) {
     const initials = name

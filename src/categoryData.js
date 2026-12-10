@@ -37,15 +37,15 @@ export const INSURERS = {
   iciciLombard: { name: 'ICICI Lombard', logo: '/insurance_logo/Lombard.png', type: 'General Insurance' },
   liberty: { name: 'Liberty Insurance', logo: '/insurance_logo/Liberty.png', type: 'General Insurance' },
   zuno: { name: 'Zuno General Insurance', logo: '/insurance_logo/Zuno.png', type: 'General Insurance' },
-  shriram: { name: 'Shriram General Insurance', type: 'General Insurance' },
+  shriram: { name: 'Shriram General Insurance', logo: '/insurance_logo/Shriram General Insurance.png', type: 'General Insurance' },
   tataAig: { name: 'TATA AIG', logo: '/insurance_logo/tata.png', type: 'General Insurance' },
   digitGeneral: { name: 'GO Digit General Insurance', logo: '/insurance_logo/Go Digit.png', type: 'General Insurance' },
   sompo: { name: 'Universal Sompo Insurance', logo: '/insurance_logo/Sompo.png', type: 'General Insurance' },
-  indusindIns: { name: 'IndusInd Insurance', type: 'General Insurance' },
+  indusindIns: { name: 'IndusInd Insurance', logo: '/insurance_logo/IndusInd Insurance.png', type: 'General Insurance' },
   care: { name: 'Care Insurance', logo: '/insurance_logo/care health insurance.png', type: 'Health Insurance' },
-  star: { name: 'Star Health', type: 'Health Insurance' },
+  star: { name: 'Star Health', logo: '/insurance_logo/Star health.png', type: 'Health Insurance' },
   adityaBirla: { name: 'Aditya Birla Health Insurance', logo: '/insurance_logo/Aditya birlaa.png', type: 'Health Insurance' },
-  manipalCigna: { name: 'Manipal Cigma Health Insurance', type: 'Health Insurance' },
+  manipalCigna: { name: 'ManipalCigna Health Insurance', logo: '/insurance_logo/ManipalCigna Health Insurance.png', type: 'Health Insurance' },
   nivaBupa: { name: 'Niva Bupa Health Insurance', logo: '/insurance_logo/Niva.png', type: 'Health Insurance' },
   axisMax: { name: 'Axis Max Life Insurance', logo: '/insurance_logo/MAX.png', type: 'Life Insurance' },
   bajajLife: { name: 'Bajaj Life Insurance', logo: '/insurance_logo/Bajaj life.png', type: 'Life Insurance' },
@@ -54,7 +54,7 @@ export const INSURERS = {
   hdfcLife: { name: 'HDFC Life', logo: '/insurance_logo/HDFC.png', type: 'Life Insurance' },
   digitLife: { name: 'GO Digit Life Insurance', logo: '/insurance_logo/Go Digit.png', type: 'Life Insurance' },
   iciciPru: { name: 'ICICI Prudential Life Insurance', logo: '/insurance_logo/ICICI.png', type: 'Life Insurance' },
-  united: { name: 'United', type: 'General, Health & Life' },
+  united: { name: 'United', logo: '/insurance_logo/United inurance.png', type: 'General, Health & Life' },
 }
 
 const pick = (map, keys) => keys.map((k) => ({ logo: null, ...map[k] }))
@@ -550,7 +550,7 @@ export const insuranceCategories = [
     icon: 'heart',
     seo: {
       title: 'Health Insurance for Family & Parents: Compare Plans | Parker’s',
-      description: 'Compare health insurance plans from Star Health, Care, Niva Bupa, Aditya Birla, Manipal Cigma and more. Cashless hospitalisation and free advice from Parker’s.',
+      description: 'Compare health insurance plans from Star Health, Care, Niva Bupa, Aditya Birla, ManipalCigna and more. Cashless hospitalisation and free advice from Parker’s.',
     },
     shortDesc: 'Cashless cover for you and your family',
     heroTag: 'CASHLESS HOSPITALISATION · TAX BENEFIT UNDER 80D',
