@@ -3353,10 +3353,10 @@ function App() {
       {/* Sticky Header with Luxury Nav & Hover Dropdowns */}
       <header className={`site-header ${isScrolled ? 'scrolled' : ''}`}>
         <div className="header-container">
-          <a className="brand" href="/" onClick={go('/')} aria-label="Parker’s Consulting & Ventures">
+          <a className="brand notranslate" translate="no" href="/" onClick={go('/')} aria-label="Parker’s Consulting & Ventures">
             <img className="brand-logo" src={parkerLogo} alt="Parker's logo" />
             <div className="brand-text">
-              <span className="brand-name notranslate" translate="no">Parker’s</span>
+              <span className="brand-name">Parker’s</span>
               <span className="brand-tagline">Consulting &amp; Ventures</span>
             </div>
           </a>
@@ -3769,7 +3769,7 @@ function App() {
           <div className="footer-cols-grid">
             {/* Column 1: Company Profile, Social Icons, and Group of Companies */}
             <div className="footer-col footer-col-company">
-              <h4 className="footer-brand-title">PARKER`S CONSULTING &amp; VENTURES PRIVATE LIMITED</h4>
+              <h4 className="footer-brand-title notranslate" translate="no">PARKER`S CONSULTING &amp; VENTURES PRIVATE LIMITED</h4>
               <p className="footer-company-desc">
                 We are one of the Largest Corporate DSA and Fastest Loan Distribution Company in India.
               </p>

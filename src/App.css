@@ -7545,3 +7545,8 @@ font[style] {
   background: none !important;
   box-shadow: none !important;
 }
+
+/* Google drops the space after a bold company name it was told not to translate */
+html.translated-ltr strong > .brand-keep:only-child {
+  margin-right: 0.3em;
+}

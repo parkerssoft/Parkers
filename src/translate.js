@@ -24,14 +24,20 @@ export function currentLanguage() {
   return m && LANGUAGES.some(([code]) => code === m[1]) ? m[1] : 'en'
 }
 
-// Google may store the cookie for the host and for the parent domain: write (or clear) every copy
+// Google stores its cookie for the host and also for parent domains (on api.parkersconsultings.com
+// it writes .api.parkersconsultings.com and .parkersconsultings.com). A copy left behind brings the
+// old language back after a reload, so clear every level first, then save the new choice once.
 function setLanguageCookie(code) {
-  const host = location.hostname
-  const domains = ['', host, `.${host.replace(/^www\./, '')}`]
-  const value = code === 'en' ? '; expires=Thu, 01 Jan 1970 00:00:00 GMT' : ''
-  for (const d of domains) {
-    document.cookie = `googtrans=${code === 'en' ? '' : `/en/${code}`}; path=/${d ? `; domain=${d}` : ''}${value}`
+  const parts = location.hostname.split('.')
+  const domains = ['']
+  for (let i = 0; i < parts.length; i++) {
+    const d = parts.slice(i).join('.')
+    domains.push(d, `.${d}`)
   }
+  for (const d of domains) {
+    document.cookie = `googtrans=; path=/${d ? `; domain=${d}` : ''}; expires=Thu, 01 Jan 1970 00:00:00 GMT`
+  }
+  if (code !== 'en') document.cookie = `googtrans=/en/${code}; path=/`
 }
 
 // The translator swaps page text for its own <font> elements. When React later removes or moves
@@ -52,10 +58,75 @@ function guardDomAgainstTranslator() {
   }
 }
 
+// The company name stays in English in every language: each "Parker’s …" in the page text is
+// wrapped in a translate="no" span before Google sees it, and again in content that appears later.
+const BRAND = /Parker[’'`]s(?: Consulting (?:&|and) Ventures(?: (?:Private|Pvt\.?) (?:Limited|Ltd\.?))?)?/gi
+const HAS_BRAND = new RegExp(BRAND.source, 'i') // no /g: .test() must not remember its last position
+const SKIP = 'script,style,textarea,input,select,option,[translate="no"],.notranslate'
+
+function protectBrandIn(root) {
+  if (root.nodeType === Node.TEXT_NODE) root = root.parentNode
+  if (!root || root.nodeType !== Node.ELEMENT_NODE || root.closest(SKIP)) return
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (HAS_BRAND.test(n.nodeValue) && !n.parentNode.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  })
+  const nodes = []
+  while (walker.nextNode()) nodes.push(walker.currentNode)
+  for (const node of nodes) {
+    // React keeps a reference to `node`, so it keeps the text before the first name; the rest goes after it
+    const text = node.nodeValue
+    const parts = []
+    let last = 0
+    for (const m of text.matchAll(BRAND)) {
+      parts.push(text.slice(last, m.index), m[0])
+      last = m.index + m[0].length
+    }
+    parts.push(text.slice(last))
+    node.nodeValue = parts[0]
+    let after = node
+    for (let i = 1; i < parts.length; i++) {
+      if (!parts[i]) continue
+      let el
+      if (i % 2) {
+        el = document.createElement('span')
+        el.className = 'notranslate brand-keep'
+        el.setAttribute('translate', 'no')
+        el.textContent = parts[i]
+      } else el = document.createTextNode(parts[i])
+      after.parentNode.insertBefore(el, after.nextSibling)
+      after = el
+    }
+  }
+}
+
+let brandObserver = null
+function keepBrandInEnglish() {
+  if (brandObserver) return
+  protectBrandIn(document.body)
+  brandObserver = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'characterData') protectBrandIn(r.target)
+      else r.addedNodes.forEach((n) => protectBrandIn(n))
+    }
+  })
+  brandObserver.observe(document.body, { childList: true, subtree: true, characterData: true })
+
+  // Browser tab title: keep the English title (it is mostly the company name)
+  let englishTitle = document.title
+  const titleEl = document.querySelector('title')
+  if (titleEl) {
+    new MutationObserver(() => {
+      if (/[ऀ-෿]/.test(document.title)) { if (document.title !== englishTitle) document.title = englishTitle }
+      else englishTitle = document.title
+    }).observe(titleEl, { childList: true, characterData: true, subtree: true })
+  }
+}
+
 let loading = null
 function loadTranslator() {
   if (loading) return loading
   guardDomAgainstTranslator()
+  keepBrandInEnglish()
   loading = new Promise((resolve, reject) => {
     const holder = document.createElement('div')
     holder.id = 'google-translate-holder'
