@@ -15,6 +15,18 @@ import { apiGet, submitLead } from './api.js'
 import { defaultResources } from './data/resourcesDefaults.js'
 import { defaultAnnouncements } from './data/announcementDefaults.js'
 import { INSURERS } from './categoryData.js'
+import { LANGUAGES, applyLanguage, currentLanguage, resumeLanguage } from './translate.js'
+
+/** The language the visitor reads the site in ('en' unless they picked another one). */
+function useSiteLanguage() {
+  const [lang, setLang] = useState(currentLanguage)
+  useEffect(() => {
+    const on = (e) => setLang(e.detail)
+    window.addEventListener('site-language', on)
+    return () => window.removeEventListener('site-language', on)
+  }, [])
+  return lang
+}
 import { defaultSiteSettings, mergeSiteSettings, telHref, whatsappHref } from './data/siteDefaults.js'
 import { THUMBNAIL_STYLE, cardVideoId, youtubeThumb } from './data/resourceStyles.js'
 import { GRIEVANCE_OFFICER, legalPages } from './data/legalPages.js'
@@ -28,6 +40,7 @@ const Icon = ({ name, size = 20 }) => {
   const paths = {
     arrow: <><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></>,
     chevronDown: <path d="m6 9 6 6 6-6" />,
+    globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>,
     home: <><path d="m3 10 9-7 9 7" /><path d="M5 9v12h14V9" /><path d="M9 21v-7h6v7" /></>,
     briefcase: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" /></>,
     user: <><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></>,
@@ -107,7 +120,7 @@ const SiteContext = createContext(defaultSiteSettings)
 const CatalogContext = createContext({ ...defaultCatalog, ready: false })
 const useCatalog = () => useContext(CatalogContext)
 // Footer quick links (shown only while the product exists and is visible)
-const FOOTER_LOANS = ['/home-loan', '/business-loan', '/personal-loan', '/loan-against-property', '/car-loan', '/education-loan', '/machinery-loan', '/working-capital', '/od-cc-dod']
+const FOOTER_LOANS = ['/home-loan', '/business-loan', '/personal-loan', '/loan-against-property', '/lease-rental-discounting', '/car-loan', '/education-loan', '/machinery-loan', '/working-capital', '/od-cc-dod']
 const useSite = () => useContext(SiteContext)
 
 /** Live products from the admin portal; the defaults stay until the API answers. */
@@ -127,16 +140,19 @@ function useProductCatalog() {
   return catalog
 }
 
+/** Website settings, and whether they have arrived from the server yet (or failed, leaving the defaults). */
 function useSiteSettings() {
   const [site, setSite] = useState(defaultSiteSettings)
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     let alive = true
     apiGet('/api/settings')
       .then((s) => alive && s && setSite(mergeSiteSettings(s)))
       .catch(() => { /* keep defaults */ })
+      .finally(() => alive && setReady(true))
     return () => { alive = false }
   }, [])
-  return site
+  return [site, ready]
 }
 
 const SOCIALS = [
@@ -1319,7 +1335,7 @@ function DsaPage({ go }) {
             </div>
           </div>
           <div className="dsa-cta-actions">
-            <button type="button" className="button button-gold" onClick={() => setApplyOpen(true)}>Apply for DSA Partnership <Icon name="arrow" size={16} /></button>
+            <button type="button" className="button button-gold" onClick={() => setApplyOpen(true)}>Become a Partner <Icon name="arrow" size={16} /></button>
             <a className="dsa-cta-call" href={telHref(site.phone)}><Icon name="phone" size={16} /> Or call {site.phone}</a>
           </div>
         </div>
@@ -1329,7 +1345,7 @@ function DsaPage({ go }) {
         <div className="faq-container">
           <div className="center-heading" style={{ marginBottom: '32px' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}><span></span> PARTNER FAQ</div>
-            <h2>FAQ about <em>Partners</em></h2>
+            <h2>FAQ For <em>Partners</em></h2>
           </div>
           <div className="faq-list">
             {faqs.map(([q, a], i) => (
@@ -1392,6 +1408,31 @@ function AnimatedCounter({ end, duration = 2, separator = false, prefix = '', su
 }
 
 // Light / dark theme switch. The site always opens in light mode (see index.html); this toggles for the current visit.
+
+// Language menu (top bar on desktop, header on mobile); hidden from /admin → Website settings
+function LanguagePicker({ className = '' }) {
+  const lang = useSiteLanguage() // shared, so the desktop and mobile menus stay in step
+  const [busy, setBusy] = useState(false)
+  const change = async (e) => {
+    setBusy(true)
+    try {
+      await applyLanguage(e.target.value)
+    } catch {
+      applyLanguage('en')
+      window.alert('Translation is not available right now. Please try again later.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <label className={`lang-picker notranslate ${className}`} translate="no" title="Choose language">
+      <Icon name="globe" size={15} />
+      <select value={lang} onChange={change} disabled={busy} aria-label="Choose language">
+        {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+      </select>
+    </label>
+  )
+}
 
 function ThemeToggle() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
@@ -1495,7 +1536,7 @@ function WhyChooseSection() {
     {
       icon: 'percent',
       title: 'Lowest Negotiated Rates',
-      desc: 'Our high volume allows us to negotiate special interest rates and processing fee waivers for you.'
+      desc: 'Our high volume allows us to negotiate special interest rates for you.'
     },
     {
       icon: 'clock',
@@ -2979,7 +3020,7 @@ function InnerPage({ page, go }) {
                   <strong>Parker’s Consulting &amp; Ventures Private Limited</strong> is India’s premier corporate Direct Selling Agent (DSA) and institutional financial advisory network. Founded with the mission to eliminate high borrowing spreads and branch bureaucracy, we connect retail borrowers, SMEs, and corporate enterprises with {site.stats.partnerBanks}+ leading private banks, PSU Banks (Public Sector Undertakings), and NBFCs nationwide.
                 </p>
                 <p className="sub-lede">
-                  Headquartered at Apollo Square, Indore, our distribution infrastructure operates across {site.stats.cities}+ cities in {site.stats.states}+ states. We leverage institutional volume to negotiate lower interest rates and processing fee waivers — completely free of consulting charges to borrowers.
+                  Headquartered at Apollo Square, Indore, our distribution infrastructure operates across {site.stats.cities}+ cities in {site.stats.states}+ states. We leverage institutional volume to negotiate lower interest rates — completely free of consulting charges to borrowers.
                 </p>
 
                 <ul className="about-props-list">
@@ -3175,6 +3216,7 @@ function InnerPage({ page, go }) {
                       <option>Personal Loan</option>
                       <option>Business Loan</option>
                       <option>Loan Against Property</option>
+                      <option>Lease Rental Discounting (LRD)</option>
                       <option>Insurance Solutions</option>
                       <option>Become a DSA Partner</option>
                     </select>
@@ -3204,7 +3246,10 @@ function App() {
   const [quickAmount, setQuickAmount] = useState('₹15 Lakhs – ₹30 Lakhs')
   const [quickPhone, setQuickPhone] = useState('')
   const [eligibility, setEligibility] = useState({ open: false, product: '' })
-  const site = useSiteSettings()
+  const [site, siteReady] = useSiteSettings()
+  const siteLanguage = useSiteLanguage()
+  // Resume a language chosen on an earlier visit, once we know the menu is switched on
+  useEffect(() => { if (siteReady) resumeLanguage(site.showLanguage) }, [siteReady, site.showLanguage])
   const catalog = useProductCatalog()
   const { loanProducts, coverProducts, loanCategories, insuranceCategories, allCategoriesMap } = catalog
   const heroForm = useLeadForm('hero-quick-check')
@@ -3292,6 +3337,7 @@ function App() {
             {site.topTagline && <span>| {site.topTagline}</span>}
           </div>
           <div className="top-links">
+            {site.showLanguage && <LanguagePicker />}
             {site.phone && <a href={telHref(site.phone)}><Icon name="phone" size={13} /> {site.phone}</a>}
             {site.email && <a href={`mailto:${site.email}`}><Icon name="mail" size={13} /> {site.email}</a>}
             <div className="top-socials">
@@ -3310,12 +3356,13 @@ function App() {
           <a className="brand" href="/" onClick={go('/')} aria-label="Parker’s Consulting & Ventures">
             <img className="brand-logo" src={parkerLogo} alt="Parker's logo" />
             <div className="brand-text">
-              <span className="brand-name">Parker’s</span>
+              <span className="brand-name notranslate" translate="no">Parker’s</span>
               <span className="brand-tagline">Consulting &amp; Ventures</span>
             </div>
           </a>
 
           <div className="header-actions">
+            {site.showLanguage && <LanguagePicker className="lang-picker-mobile" />}
             <ThemeToggle />
             <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
               <Icon name={menuOpen ? 'close' : 'menu'} size={26} />
@@ -3457,7 +3504,8 @@ function App() {
                   <h1>
                     Financing India’s Ambitions with
                     <span className="hero-typewriter-wrap">
-                      <TypeAnimation
+                      {/* Text that changes letter by letter can't be translated: show a fixed phrase in other languages */}
+                      {siteLanguage !== 'en' ? <span>Lowest Interest Home Loans</span> : <TypeAnimation
                         sequence={[
                           'Lowest Interest Home Loans',
                           2000,
@@ -3473,7 +3521,7 @@ function App() {
                         wrapper="span"
                         speed={50}
                         repeat={Infinity}
-                      />
+                      />}
                     </span>
                   </h1>
 
@@ -3520,6 +3568,7 @@ function App() {
                         <option>Personal Loan</option>
                         <option>Business Loan</option>
                         <option>Loan Against Property</option>
+                        <option>Lease Rental Discounting (LRD)</option>
                         <option>Education Loan</option>
                         <option>Car Loan</option>
                       </select>
@@ -3676,6 +3725,7 @@ function App() {
                           <option>Personal Loan</option>
                           <option>Business Loan</option>
                           <option>Loan Against Property</option>
+                          <option>Lease Rental Discounting (LRD)</option>
                           <option>Insurance Solutions</option>
                           <option>Become a DSA Partner</option>
                         </select>

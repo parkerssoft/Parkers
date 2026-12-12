@@ -45,6 +45,8 @@ export const defaultSiteSettings = {
   },
   // Footer "Group of Companies" list
   groupCompanies: defaultGroupCompanies,
+  // Language menu in the top bar / header (switched on/off in /admin → Website settings)
+  showLanguage: true,
   // Branch directory on the DSA page (switched on/off in /admin → Branches)
   showBranches: true,
   // Home page "Useful Resources & Social Media" tabs shown on the website

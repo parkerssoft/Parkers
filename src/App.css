@@ -7445,3 +7445,103 @@ img.team-avatar.has-photo {
   flex-wrap: wrap;
   justify-content: center;
 }
+
+/* ===== Language menu (Google website translator) ===== */
+.lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #D1E1F5;
+  cursor: pointer;
+}
+
+.lang-picker select {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  padding: 3px 22px 3px 10px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23D1E1F5' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.lang-picker select:hover,
+.lang-picker select:focus-visible {
+  border-color: var(--gold-300);
+  outline: none;
+}
+
+.lang-picker select option {
+  color: #0F172A;
+  background: #fff;
+}
+
+/* Header copy: only on phones, where the top bar is hidden. A round globe button like the theme
+   toggle; the native list opens on tap (the select covers the button but is see-through). */
+.lang-picker-mobile {
+  display: none;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--heading);
+}
+
+.lang-picker-mobile select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+.lang-picker-mobile:focus-within {
+  outline: 2px solid var(--gold-400);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .lang-picker-mobile {
+    display: inline-flex;
+  }
+}
+
+/* Keep Google's own toolbar, tooltips and highlight out of sight; our menu replaces them */
+#google-translate-holder,
+body > .skiptranslate,
+iframe.skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf,
+.VIpgJd-yAWNEb-L7lbkb {
+  display: none !important;
+}
+
+#google-translate-holder {
+  position: absolute;
+  left: -9999px;
+}
+
+body {
+  top: 0 !important;
+}
+
+.goog-text-highlight,
+font[style] {
+  background: none !important;
+  box-shadow: none !important;
+}

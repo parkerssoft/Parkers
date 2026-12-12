@@ -557,6 +557,16 @@ adminRouter.put('/settings/resource-tabs', wrap(async (req, res) => {
   res.json({ ok: true })
 }))
 
+// Language menu on the website on/off: administrators only, with the other website settings
+adminRouter.put('/settings/language', requireRole('admin'), wrap(async (req, res) => {
+  const { data, error } = validate(z.object({ enabled: z.boolean() }), req.body)
+  if (error) return bad(res, error)
+  const current = await getSiteSettings()
+  await saveSiteSettings({ ...current, showLanguage: data.enabled })
+  await logActivity(req, 'language_toggle', 'settings', null, data.enabled ? 'Language menu shown' : 'Language menu hidden')
+  res.json({ ok: true })
+}))
+
 // Whole branch directory on the DSA page on/off: editors can change it with the branches
 adminRouter.put('/settings/show-branches', wrap(async (req, res) => {
   const { data, error } = validate(z.object({ enabled: z.boolean() }), req.body)

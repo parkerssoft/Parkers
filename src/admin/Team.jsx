@@ -147,6 +147,7 @@ const ACTION_LABELS = {
   gallery_update: 'Updated a gallery photo',
   gallery_reorder: 'Reordered gallery photos',
   gallery_delete: 'Deleted a gallery photo',
+  language_toggle: 'Switched the language menu on/off',
   branches_toggle: 'Switched the branch section on/off',
   live_update_toggle: 'Switched the Live Update strip on/off',
   resource_tabs_update: 'Changed which Social & Resources tabs are shown',
@@ -207,6 +208,7 @@ export function Settings() {
     <div className="adm-page adm-narrow">
       <h1 className="adm-title">Website settings</h1>
       <SiteSettingsForm />
+      <LanguageSwitch />
       <StatsForm />
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       <section className="adm-card">
@@ -224,6 +226,44 @@ export function Settings() {
         )}
       </section>
     </div>
+  )
+}
+
+/** Language menu (Hindi, Marathi, Tamil…) shown in the website header. */
+function LanguageSwitch() {
+  const [on, setOn] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState(null)
+  useEffect(() => { api('/settings/site').then((s) => setOn(s.showLanguage)).catch((e) => setMsg({ tone: 'error', text: e.message })) }, [])
+  const save = async (enabled) => {
+    setSaving(true)
+    try {
+      await api('/settings/language', { method: 'PUT', body: { enabled } })
+      setOn(enabled)
+      setMsg({ tone: 'success', text: enabled ? 'The language menu is now shown on the website.' : 'The language menu is now hidden. Visitors see the English site.' })
+    } catch (e) {
+      setMsg({ tone: 'error', text: e.message })
+    } finally {
+      setSaving(false)
+    }
+  }
+  return (
+    <section className="adm-card">
+      <h2 className="adm-subtitle">Language menu</h2>
+      {on === null ? (msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : <div className="adm-loading">Loading…</div>) : (
+        <>
+          <label className="adm-switch">
+            <input type="checkbox" checked={on} disabled={saving} onChange={(e) => save(e.target.checked)} />
+            <span className="adm-switch-track" aria-hidden="true" />
+            <span>
+              <b>{on ? 'Language menu is ON' : 'Language menu is OFF'}</b>
+              <small>{on ? 'Visitors can read the site in Hindi, Marathi, Gujarati, Tamil and other Indian languages (automatic Google translation).' : 'Hidden from the website. Everyone sees the English site.'}</small>
+            </span>
+          </label>
+          {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+        </>
+      )}
+    </section>
   )
 }
 
