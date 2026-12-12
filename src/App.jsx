@@ -1329,7 +1329,7 @@ function DsaPage({ go }) {
         <div className="faq-container">
           <div className="center-heading" style={{ marginBottom: '32px' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}><span></span> PARTNER FAQ</div>
-            <h2>Questions partners <em>often ask</em></h2>
+            <h2>FAQ about <em>Partners</em></h2>
           </div>
           <div className="faq-list">
             {faqs.map(([q, a], i) => (
@@ -2976,7 +2976,7 @@ function InnerPage({ page, go }) {
                 <div className="eyebrow"><span></span> CORPORATE PROFILE &amp; LEGACY (ESTD. {site.stats.foundedYear})</div>
                 <h1>Financing India’s Ambitions with <em>Transparency, Scale &amp; Integrity</em></h1>
                 <p>
-                  <strong>Parker’s Consulting &amp; Ventures Private Limited</strong> is India’s premier corporate Direct Selling Agent (DSA) and institutional financial advisory network. Founded with the mission to eliminate high borrowing spreads and branch bureaucracy, we connect retail borrowers, SMEs, and corporate enterprises with {site.stats.partnerBanks}+ leading private banks, PSU lenders, and premier NBFCs nationwide.
+                  <strong>Parker’s Consulting &amp; Ventures Private Limited</strong> is India’s premier corporate Direct Selling Agent (DSA) and institutional financial advisory network. Founded with the mission to eliminate high borrowing spreads and branch bureaucracy, we connect retail borrowers, SMEs, and corporate enterprises with {site.stats.partnerBanks}+ leading private banks, PSU Banks (Public Sector Undertakings), and NBFCs nationwide.
                 </p>
                 <p className="sub-lede">
                   Headquartered at Apollo Square, Indore, our distribution infrastructure operates across {site.stats.cities}+ cities in {site.stats.states}+ states. We leverage institutional volume to negotiate lower interest rates and processing fee waivers — completely free of consulting charges to borrowers.
@@ -3326,7 +3326,9 @@ function App() {
             <a className={activePage === '/' ? 'active' : ''} href="/" onClick={go('/')}>
               Home
             </a>
-
+            <a className={activePage === '/about-us' ? 'active' : ''} href="/about-us" onClick={go('/about-us')}>
+              About Us
+            </a>
             {/* Hover Sub-Menu for Loans (Ruloans-inspired mega dropdown) */}
             <div
               className={`nav-item-dropdown ${dropdownOpen === 'loans' ? 'open' : ''}`}
@@ -3406,11 +3408,9 @@ function App() {
             <a className={activePage === '/products' ? 'active' : ''} href="/products" onClick={go('/products')}>
               All Products
             </a>
-            <a className={activePage === '/about-us' ? 'active' : ''} href="/about-us" onClick={go('/about-us')}>
-              About Us
-            </a>
+
             <a className={activePage === '/dsa' ? 'active' : ''} href="/dsa" onClick={go('/dsa')}>
-              DSA Network
+              Become a Partner
             </a>
             <a className={activePage === '/blog' ? 'active' : ''} href="/blog" onClick={go('/blog')}>
               Blog
