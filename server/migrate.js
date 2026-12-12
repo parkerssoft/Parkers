@@ -100,6 +100,27 @@ async function main() {
     console.log(`✓ Seeded ${defaultProducts.length} loan & insurance products`)
   }
 
+  // Products added to the defaults after a site went live: each is inserted once, after the product named,
+  // and remembered, so deleting it later in the admin portal is respected.
+  const LATER_PRODUCTS = [{ slug: '/lease-rental-discounting', after: '/loan-against-property' }]
+  const [[addedRow]] = await db.query("SELECT value FROM settings WHERE name = 'products_added'")
+  const added = addedRow ? JSON.parse(addedRow.value) : []
+  for (const { slug, after } of LATER_PRODUCTS.filter((x) => !added.includes(x.slug))) {
+    const product = defaultProducts.find((p) => p.slug === slug)
+    const [[exists]] = await db.query('SELECT id FROM products WHERE slug = ?', [slug])
+    if (product && !exists) {
+      const { slug: _s, kind, ...data } = product
+      const [[prev]] = await db.query('SELECT sort_order FROM products WHERE slug = ? AND kind = ?', [after, kind])
+      const [[last]] = await db.query('SELECT COALESCE(MAX(sort_order), -1) AS n FROM products WHERE kind = ?', [kind])
+      const order = prev ? prev.sort_order + 1 : last.n + 1
+      await db.query('UPDATE products SET sort_order = sort_order + 1 WHERE kind = ? AND sort_order >= ?', [kind, order])
+      await db.query('INSERT INTO products (slug, kind, data, sort_order) VALUES (?, ?, ?, ?)', [slug, kind, JSON.stringify(data), order])
+      console.log(`✓ Added new product ${product.name}`)
+    }
+    added.push(slug)
+  }
+  await db.query("INSERT INTO settings (name, value) VALUES ('products_added', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify(added)])
+
   const [[{ n: postCount }]] = await db.query('SELECT COUNT(*) AS n FROM posts')
   if (postCount === 0) {
     for (const p of seedPosts) {
