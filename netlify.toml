@@ -44,6 +44,17 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# Bank & insurer logos rarely change: browsers keep them for 30 days
+[[headers]]
+  for = "/partner-logos/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/insurance_logo/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
 [[headers]]
   for = "/*"
   [headers.values]

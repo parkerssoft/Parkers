@@ -95,6 +95,8 @@ if (fs.existsSync(indexPath)) {
   const template = fs.readFileSync(indexPath, 'utf8')
   app.use(express.static(config.distDir, { index: false, maxAge: '1h', setHeaders: (res, file) => {
     if (file.includes(`${path.sep}assets${path.sep}`)) res.set('Cache-Control', 'public, max-age=31536000, immutable')
+    // Bank & insurer logos rarely change: 30 days
+    else if (/[\\/](partner-logos|insurance_logo)[\\/]/.test(file)) res.set('Cache-Control', 'public, max-age=2592000')
   } }))
 
   const render = (meta) => {

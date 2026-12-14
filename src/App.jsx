@@ -1,16 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
-import { TypeAnimation } from 'react-type-animation'
-import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Pagination } from 'swiper/modules'
-import 'swiper/css'
-import 'swiper/css/pagination'
 import './App.css'
-import parkerLogo from './assets/logo.png'
+import parkerLogo from './assets/logo.webp'
 import { buildCatalog, defaultCatalog } from './data/productCatalog.js'
-import { INDIA_VIEWBOX, indiaStates, presenceCities, presenceStates, project } from './indiaMap.js'
 import { apiGet, submitLead } from './api.js'
 import { defaultResources } from './data/resourcesDefaults.js'
 import { defaultAnnouncements } from './data/announcementDefaults.js'
@@ -34,6 +28,11 @@ import { defaultTeam, initialsOf } from './data/teamDefaults.js'
 import { defaultTestimonials } from './data/testimonialDefaults.js'
 import { applyPostSeo, applySeo } from './seo.js'
 import { trackPageView } from './analytics.js'
+
+// Heavier parts loaded on their own after the first paint, so the page responds sooner
+const TestimonialSlider = lazy(() => import('./lazy/TestimonialSlider.jsx'))
+const IndiaMapCard = lazy(() => import('./lazy/IndiaMapCard.jsx'))
+const HeroTypewriter = lazy(() => import('./lazy/HeroTypewriter.jsx'))
 
 // Clean scalable Icon component
 const Icon = ({ name, size = 20 }) => {
@@ -614,7 +613,7 @@ function LeadershipSection({ team }) {
             <div className="team-card-top">
               <TeamAvatar member={m} className="team-avatar" />
               <div className="team-card-info">
-                <h4>{m.name}</h4>
+                <h3>{m.name}</h3>
                 {m.designation && <span>{m.designation}</span>}
               </div>
             </div>
@@ -798,7 +797,11 @@ function EligibilityModal({ open, initialProduct, onClose }) {
 }
 
 // `file` is a name inside /partner-logos/ or a full path such as /insurance_logo/Niva.png
-const logoSrc = (file) => (file.startsWith('/') ? encodeURI(file) : `/partner-logos/${file}`)
+// (each PNG/JPG there also has a smaller .webp copy, used instead; saved products still name the .png)
+const logoSrc = (file) => {
+  const p = file.startsWith('/') ? file : `/partner-logos/${file}`
+  return encodeURI(/^\/(partner-logos|insurance_logo)\//.test(p) ? p.replace(/\.(png|jpe?g)$/i, '.webp') : p)
+}
 
 // Insurance partners shown in the "Our Partners" Insurance tab
 const allInsurerLogos = [
@@ -1182,7 +1185,7 @@ function DsaApplyModal({ open, onClose }) {
               <>
                 <div className="elig-head">
                   <span className="elig-badge">DSA PARTNER PROGRAMME</span>
-                  <h2 id="dsa-apply-title">Apply for DSA partnership</h2>
+                  <h2 id="dsa-apply-title">Become a DSA Partner</h2>
                   <p>Share a few details and our partner team will call you about payouts, products and onboarding.</p>
                 </div>
                 <form className="elig-form" onSubmit={form.onSubmit}>
@@ -1614,21 +1617,10 @@ function TestimonialsSection() {
           <p>Read what our borrowers, business owners, and channel partners across India say about working with Parker’s.</p>
         </div>
 
-        <Swiper
-          modules={[Autoplay, Pagination]}
-          spaceBetween={24}
-          slidesPerView={1}
-          breakpoints={{
-            640: { slidesPerView: 2 },
-            1024: { slidesPerView: 3 },
-          }}
-          autoplay={{ delay: 4500, disableOnInteraction: false }}
-          pagination={{ clickable: true }}
-          loop={testimonials.length > 3}
-          key={testimonials.map((t) => t.id ?? t.name).join('|')}
-        >
-          {testimonials.map((item, i) => (
-            <SwiperSlide key={item.id ?? i}>
+        <Suspense fallback={<div className="testimonials-loading" />}>
+          <TestimonialSlider
+            items={testimonials}
+            renderCard={(item) => (
               <div className="testimonial-card">
                 <div className="testimonial-stars">
                   {[...Array(Math.min(5, Math.max(1, Number(item.stars) || 5)))].map((_, s) => (
@@ -1647,9 +1639,9 @@ function TestimonialsSection() {
                   {item.product && <span className="testimonial-loan-badge">{item.product}</span>}
                 </div>
               </div>
-            </SwiperSlide>
-          ))}
-        </Swiper>
+            )}
+          />
+        </Suspense>
       </div>
     </section>
   )
@@ -2019,113 +2011,6 @@ function ProductFlow() {
   )
 }
 
-// Pan India Presence Map (interactive SVG: shaded states, HQ arcs, city pins)
-const mapEase = [0.22, 1, 0.36, 1]
-const presentStates = new Set(presenceStates)
-const chipWidth = (text) => text.length * 6.3 + 14
-
-function IndiaMap() {
-  const { ref, inView } = useInView({ triggerOnce: true, rootMargin: '0px 0px -120px 0px' })
-  const [hover, setHover] = useState(null)
-  const hq = presenceCities.find((c) => c.hq) || presenceCities[0]
-  const hqPt = project(hq.lat, hq.lon)
-  const hoveredState = indiaStates.find((s) => s.name === hover)
-
-  return (
-    <svg
-      ref={ref}
-      viewBox={INDIA_VIEWBOX}
-      role="img"
-      aria-label={`Map of India showing Parker's presence in ${presenceStates.length} states, including ${presenceCities.map((c) => c.name).join(', ')}`}
-      className="india-svg-map"
-    >
-      <defs>
-        <radialGradient id="pin-glow">
-          <stop offset="0" stopColor="#2f6fed" stopOpacity=".55" />
-          <stop offset="1" stopColor="#2f6fed" stopOpacity="0" />
-        </radialGradient>
-        <linearGradient id="state-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="var(--map-on-a)" />
-          <stop offset="1" stopColor="var(--map-on-b)" />
-        </linearGradient>
-      </defs>
-
-      <g strokeLinejoin="round">
-        {indiaStates.map((s, i) => (
-          <motion.path
-            key={s.id}
-            d={s.path}
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : undefined}
-            transition={{ duration: 0.6, delay: (i % 12) * 0.03 }}
-            className={presentStates.has(s.id) ? 'map-state map-state-on' : 'map-state'}
-            strokeWidth={0.8}
-            onMouseEnter={() => setHover(s.name)}
-            onMouseLeave={() => setHover(null)}
-          />
-        ))}
-      </g>
-
-      <g fill="none" stroke="#6fa3ff" strokeWidth={0.9} strokeLinecap="round" style={{ pointerEvents: 'none' }}>
-        {presenceCities.filter((c) => c !== hq).map((c, i) => {
-          const p = project(c.lat, c.lon)
-          const dist = Math.hypot(p.x - hqPt.x, p.y - hqPt.y)
-          const d = `M${hqPt.x} ${hqPt.y} Q${(hqPt.x + p.x) / 2} ${(hqPt.y + p.y) / 2 - dist * 0.25} ${p.x} ${p.y}`
-          return (
-            <motion.path
-              key={c.name}
-              d={d}
-              initial={{ pathLength: 0, opacity: 0 }}
-              animate={inView ? { pathLength: 1, opacity: 0.55 } : undefined}
-              transition={{ duration: 1.4, ease: mapEase, delay: 0.5 + i * 0.05 }}
-            />
-          )
-        })}
-      </g>
-
-      <text x={18} y={676} fontSize={15} fontWeight={700} className="map-hover-label" style={{ opacity: hover ? 1 : 0 }}>
-        {hover || ''}
-        {hoveredState && presentStates.has(hoveredState.id) ? " · Parker's presence" : ''}
-      </text>
-
-      {presenceCities.map((c, i) => <MapPin key={c.name} c={c} index={i} show={inView} />)}
-    </svg>
-  )
-}
-
-function MapPin({ c, index, show }) {
-  const { x, y } = project(c.lat, c.lon)
-  const text = c.hq ? `${c.name} · HQ` : c.name
-  const w = chipWidth(text)
-  const h = 18
-  const gap = c.hq ? 9 : 7
-  const side = c.side || 'r'
-  const cx = side === 'l' ? x - gap - w : side === 'r' ? x + gap : x - w / 2
-  const cy = side === 'b' ? y + gap + 2 : side === 't' ? y - gap - 2 - h : y - h / 2
-  const chipClass = c.hq ? 'map-chip' : c.label ? 'map-chip map-chip-label' : 'map-chip map-chip-hover'
-
-  return (
-    <motion.g
-      initial={{ opacity: 0, scale: 0.4 }}
-      animate={show ? { opacity: 1, scale: 1 } : undefined}
-      transition={{ duration: 0.5, ease: mapEase, delay: c.hq ? 0.3 : 0.9 + index * 0.04 }}
-      style={{ transformOrigin: `${x}px ${y}px`, transformBox: 'view-box' }}
-      className="map-pin"
-    >
-      <circle cx={x} cy={y} r={10} fill="transparent" />
-      <circle cx={x} cy={y} r={c.hq ? 16 : 9} fill="url(#pin-glow)" />
-      {c.hq && <circle cx={x} cy={y} r={6} className="map-ping" fill="none" stroke="#6fa3ff" strokeWidth={1.5} />}
-      <circle cx={x} cy={y} r={c.hq ? 5.5 : 3.4} className="map-pin-dot" stroke="#fff" strokeWidth={c.hq ? 2 : 1.4} />
-      <g className={chipClass}>
-        <rect x={cx} y={cy} width={w} height={h} rx={4} className={c.hq ? 'map-chip-bg-hq' : 'map-chip-bg'} />
-        <text x={cx + w / 2} y={cy + h / 2 + 4} textAnchor="middle" fontSize={11} fontWeight={700} className={c.hq ? 'map-chip-text-hq' : 'map-chip-text'}>
-          {text}
-        </text>
-      </g>
-    </motion.g>
-  )
-}
-
 function PresenceMap() {
   const st = useSite().stats
   const stats = [
@@ -2163,12 +2048,9 @@ function PresenceMap() {
       </div>
 
       <div className="india-map-card">
-        <IndiaMap />
-        <div className="map-legend-row">
-          <span><i className="lg-state"></i> {presenceStates.length} states with presence</span>
-          <span><i className="lg-city"></i> Branch city</span>
-          <span><i className="lg-hq"></i> Indore HQ</span>
-        </div>
+        <Suspense fallback={<div className="india-map-loading" />}>
+          <IndiaMapCard />
+        </Suspense>
       </div>
     </motion.section>
   )
@@ -2478,7 +2360,7 @@ function UsefulResourcesSection({ go }) {
             </div>
 
             <div className="axis-card-info">
-              <h4>{item.title}</h4>
+              <h3>{item.title}</h3>
               <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0, lineHeight: 1.5 }}>{item.desc}</p>
               <div className="axis-card-meta">
                 <span><Icon name="clock" size={13} /> {item.meta}</span>
@@ -2573,7 +2455,7 @@ function CategoryPage({ category, go }) {
           {/* Quick Category Lead Capture Form */}
           <div className="hero-quick-card" style={{ maxWidth: '440px', margin: '0 auto' }}>
             <div className="hero-quick-card-head">
-              <h3>Apply for {category.name}</h3>
+              <h2>Apply for {category.name}</h2>
               <span className="hero-quick-badge">Free Advisory</span>
             </div>
 
@@ -2591,18 +2473,18 @@ function CategoryPage({ category, go }) {
             ) : (
               <form onSubmit={leadForm.onSubmit}>
                 <div className="quick-input-group">
-                  <label>Full Name</label>
-                  <input name="name" required autoComplete="name" placeholder="Enter your full name" />
+                  <label htmlFor="apply-name">Full Name</label>
+                  <input id="apply-name" name="name" required autoComplete="name" placeholder="Enter your full name" />
                 </div>
 
                 <div className="quick-input-group">
-                  <label>Mobile Number</label>
-                  <input name="phone" type="tel" inputMode="numeric" autoComplete="tel" required placeholder="10-digit mobile number" />
+                  <label htmlFor="apply-phone">Mobile Number</label>
+                  <input id="apply-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel" required placeholder="10-digit mobile number" />
                 </div>
 
                 <div className="quick-input-group">
-                  <label>Required {category.type === 'loan' ? 'Loan Amount' : 'Sum Assured'}</label>
-                  <select name="amount" defaultValue="">
+                  <label htmlFor="apply-amount">Required {category.type === 'loan' ? 'Loan Amount' : 'Sum Assured'}</label>
+                  <select id="apply-amount" name="amount" defaultValue="">
                     <option value="">Not sure yet</option>
                     <option>Up to ₹10 Lakhs</option>
                     <option>₹10 – 25 Lakhs</option>
@@ -2614,8 +2496,8 @@ function CategoryPage({ category, go }) {
                 </div>
 
                 <div className="quick-input-group">
-                  <label>Your City</label>
-                  <input name="city" required autoComplete="address-level2" placeholder="e.g. Mumbai, Indore, Delhi NCR" />
+                  <label htmlFor="apply-city">Your City</label>
+                  <input id="apply-city" name="city" required autoComplete="address-level2" placeholder="e.g. Mumbai, Indore, Delhi NCR" />
                 </div>
 
                 {leadForm.error && <p className="form-error" role="alert">{leadForm.error}</p>}
@@ -2743,6 +2625,7 @@ function CategoryPage({ category, go }) {
                   </span>
                   <input
                     className="emi-range"
+                    aria-label="Loan amount slider"
                     type="range"
                     min={emiPreset.min}
                     max={emiPreset.max}
@@ -2773,6 +2656,7 @@ function CategoryPage({ category, go }) {
                   </span>
                   <input
                     className="emi-range"
+                    aria-label="Tenure slider"
                     type="range"
                     min={1}
                     max={30}
@@ -2803,6 +2687,7 @@ function CategoryPage({ category, go }) {
                   </span>
                   <input
                     className="emi-range"
+                    aria-label="Interest rate slider"
                     type="range"
                     min={5}
                     max={24}
@@ -2978,7 +2863,7 @@ function InnerPage({ page, go }) {
             <h1>{title}</h1>
             <p>{description}</p>
             {page === 'dsa'
-              ? <button type="button" className="button button-gold" onClick={() => window.dispatchEvent(new Event('open-dsa-apply'))}>Apply for DSA Partnership <Icon name="arrow" size={16} /></button>
+              ? <button type="button" className="button button-gold" onClick={() => window.dispatchEvent(new Event('open-dsa-apply'))}>Become a DSA Partner <Icon name="arrow" size={16} /></button>
               : <a className="button button-gold" href="#contact">Consult an Expert <Icon name="arrow" size={16} /></a>}
           </div>
         </section>
@@ -3111,7 +2996,7 @@ function InnerPage({ page, go }) {
                       <Icon name="check" size={18} />
                     </span>
                   </div>
-                  <h4>{spotlight.name}</h4>
+                  <h3>{spotlight.name}</h3>
                   <span>{spotlight.designation}</span>
                 </div>
 
@@ -3353,8 +3238,8 @@ function App() {
       {/* Sticky Header with Luxury Nav & Hover Dropdowns */}
       <header className={`site-header ${isScrolled ? 'scrolled' : ''}`}>
         <div className="header-container">
-          <a className="brand notranslate" translate="no" href="/" onClick={go('/')} aria-label="Parker’s Consulting & Ventures">
-            <img className="brand-logo" src={parkerLogo} alt="Parker's logo" />
+          <a className="brand notranslate" translate="no" href="/" onClick={go('/')}>
+            <img className="brand-logo" src={parkerLogo} alt="" width="97" height="144" />
             <div className="brand-text">
               <span className="brand-name">Parker’s</span>
               <span className="brand-tagline">Consulting &amp; Ventures</span>
@@ -3505,23 +3390,9 @@ function App() {
                     Financing India’s Ambitions with
                     <span className="hero-typewriter-wrap">
                       {/* Text that changes letter by letter can't be translated: show a fixed phrase in other languages */}
-                      {siteLanguage !== 'en' ? <span>Lowest Interest Home Loans</span> : <TypeAnimation
-                        sequence={[
-                          'Lowest Interest Home Loans',
-                          2000,
-                          'Quick Business Loans',
-                          2000,
-                          'Instant Personal Loans',
-                          2000,
-                          'High-Value Loan Against Property',
-                          2000,
-                          'Complete Family & Health Insurance',
-                          2000,
-                        ]}
-                        wrapper="span"
-                        speed={50}
-                        repeat={Infinity}
-                      />}
+                      {siteLanguage !== 'en' ? <span>Lowest Interest Home Loans</span> : (
+                        <Suspense fallback={<span>Lowest Interest Home Loans</span>}><HeroTypewriter /></Suspense>
+                      )}
                     </span>
                   </h1>
 
@@ -3548,7 +3419,7 @@ function App() {
                 {/* Instant Eligibility Box right in Hero */}
                 <div className="hero-quick-card">
                   <div className="hero-quick-card-head">
-                    <h3>Check Loan Eligibility</h3>
+                    <h2>Check Loan Eligibility</h2>
                     <span className="hero-quick-badge">Free Instant Check</span>
                   </div>
 
@@ -3562,8 +3433,8 @@ function App() {
                 ) : (
                   <form onSubmit={heroForm.onSubmit}>
                     <div className="quick-input-group">
-                      <label>Select Loan Type</label>
-                      <select name="product" value={quickLoanType} onChange={e => setQuickLoanType(e.target.value)}>
+                      <label htmlFor="hero-loan-type">Select Loan Type</label>
+                      <select id="hero-loan-type" name="product" value={quickLoanType} onChange={e => setQuickLoanType(e.target.value)}>
                         <option>Home Loan</option>
                         <option>Personal Loan</option>
                         <option>Business Loan</option>
@@ -3575,8 +3446,8 @@ function App() {
                     </div>
 
                     <div className="quick-input-group">
-                      <label>Required Loan Amount</label>
-                      <select name="amount" value={quickAmount} onChange={e => setQuickAmount(e.target.value)}>
+                      <label htmlFor="hero-amount">Required Loan Amount</label>
+                      <select id="hero-amount" name="amount" value={quickAmount} onChange={e => setQuickAmount(e.target.value)}>
                         <option>₹5 Lakhs – ₹15 Lakhs</option>
                         <option>₹15 Lakhs – ₹30 Lakhs</option>
                         <option>₹30 Lakhs – ₹50 Lakhs</option>
@@ -3587,8 +3458,9 @@ function App() {
                     </div>
 
                     <div className="quick-input-group">
-                      <label>Mobile Number</label>
+                      <label htmlFor="hero-phone">Mobile Number</label>
                       <input
+                        id="hero-phone"
                         name="phone"
                         type="tel"
                         inputMode="numeric"
@@ -3734,7 +3606,7 @@ function App() {
                       <button className="button button-gold" type="submit" disabled={homeForm.sending}>
                         {homeForm.sending ? 'Sending…' : <>Request a Call Back <Icon name="arrow" size={17} /></>}
                       </button>
-                      <small style={{ color: '#94A3B8', fontSize: '11px' }}>
+                      <small style={{ color: 'var(--muted)', fontSize: '11px' }}>
                         100% confidential. No charges. No impact on credit score.
                       </small>
                     </>
@@ -3769,7 +3641,7 @@ function App() {
           <div className="footer-cols-grid">
             {/* Column 1: Company Profile, Social Icons, and Group of Companies */}
             <div className="footer-col footer-col-company">
-              <h4 className="footer-brand-title notranslate" translate="no">PARKER`S CONSULTING &amp; VENTURES PRIVATE LIMITED</h4>
+              <h2 className="footer-brand-title notranslate" translate="no">PARKER`S CONSULTING &amp; VENTURES PRIVATE LIMITED</h2>
               <p className="footer-company-desc">
                 We are one of the Largest Corporate DSA and Fastest Loan Distribution Company in India.
               </p>
@@ -3790,7 +3662,7 @@ function App() {
 
             {/* Column 2: Loan Services */}
             <div className="footer-col footer-col-loans">
-              <h4 className="footer-heading">LOAN SERVICES</h4>
+              <h2 className="footer-heading">LOAN SERVICES</h2>
               <ul className="footer-links-list">
                 {FOOTER_LOANS.map((slug) => loanProducts.find((p) => p.slug === slug)).filter(Boolean).map((p) => (
                   <li key={p.slug}><a href={p.slug} onClick={go(p.slug)}>{p.name}</a></li>
@@ -3801,7 +3673,7 @@ function App() {
 
             {/* Column 3: Insurance Services (Properly Formatted) */}
             <div className="footer-col footer-col-insurance">
-              <h4 className="footer-heading">INSURANCE SERVICES</h4>
+              <h2 className="footer-heading">INSURANCE SERVICES</h2>
               <ul className="footer-links-list">
                 {coverProducts.filter((p) => FOOTER_INSURANCE.includes(p.slug)).map((p) => (
                   <li key={p.slug}><a href={p.slug} onClick={go(p.slug)}>{p.name}</a></li>
@@ -3812,7 +3684,7 @@ function App() {
 
             {/* Column 4: Contact Info */}
             <div className="footer-col footer-col-contact">
-              <h4 className="footer-heading">CONTACT INFO</h4>
+              <h2 className="footer-heading">CONTACT INFO</h2>
               <ul className="footer-contact-list">
                 <li>
                   <span className="contact-icon"><Icon name="pin" size={18} /></span>
@@ -3854,7 +3726,7 @@ function App() {
               <a href="/emi-calculator" onClick={go('/emi-calculator')}>EMI Calculator</a>
               <a href="/gallery" onClick={go('/gallery')}>Gallery</a>
             </nav>
-            <span>We do not charge borrowers for any advisory services. <a href="/contact" onClick={go('/contact')}>Learn More</a></span>
+            <span>We do not charge borrowers for any advisory services. <a href="/contact" onClick={go('/contact')}>Talk to our advisors</a></span>
           </div>
         </div>
       </footer>
