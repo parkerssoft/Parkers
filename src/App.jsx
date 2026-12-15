@@ -24,7 +24,7 @@ function useSiteLanguage() {
 import { defaultSiteSettings, mergeSiteSettings, telHref, whatsappHref } from './data/siteDefaults.js'
 import { THUMBNAIL_STYLE, cardVideoId, youtubeThumb } from './data/resourceStyles.js'
 import { GRIEVANCE_OFFICER, legalPages } from './data/legalPages.js'
-import { defaultTeam, initialsOf } from './data/teamDefaults.js'
+import { defaultTeam, groupTeam, initialsOf } from './data/teamDefaults.js'
 import { defaultTestimonials } from './data/testimonialDefaults.js'
 import { applyPostSeo, applySeo } from './seo.js'
 import { trackPageView } from './analytics.js'
@@ -607,21 +607,25 @@ function LeadershipSection({ team }) {
           Decades of combined banking, risk underwriting, and financial technology leadership driving Parker’s pan-India growth.
         </p>
       </div>
-      <div className="core-team-grid">
-        {team.map((m) => (
-          <div className="core-team-card" key={m.id || m.name}>
-            <div className="team-card-top">
-              <TeamAvatar member={m} className="team-avatar" />
-              <div className="team-card-info">
-                <h3>{m.name}</h3>
-                {m.designation && <span>{m.designation}</span>}
+      {groupTeam(team).filter((s) => s.members.length > 0).map((s) => (
+        <section className={`team-group team-group-${s.id}`} key={s.id} aria-labelledby={`team-${s.id}`}>
+          <h3 className="team-group-title" id={`team-${s.id}`}>{s.title}</h3>
+          <div className="core-team-grid">
+            {s.members.map((m) => (
+              <div className="core-team-card" key={m.id || m.name}>
+                <div className="team-card-top">
+                  <TeamAvatar member={m} className="team-avatar" />
+                  <div className="team-card-info">
+                    <h4>{m.name}</h4>
+                    {m.designation && <span>{m.designation}</span>}
+                  </div>
+                </div>
+                {m.bio && <p>{m.bio}</p>}
               </div>
-            </div>
-            {m.bio && <p>{m.bio}</p>}
-            {m.tag && <span className="team-tag">{m.tag}</span>}
+            ))}
           </div>
-        ))}
-      </div>
+        </section>
+      ))}
     </div>
   )
 }

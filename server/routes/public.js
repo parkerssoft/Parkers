@@ -178,7 +178,7 @@ publicRouter.get('/settings', async (req, res, next) => {
 // ---- Leadership team ----
 publicRouter.get('/team', async (req, res, next) => {
   try {
-    const rows = await query('SELECT id, name, designation, bio, tag, photo, spotlight FROM team_members WHERE is_active = 1 ORDER BY sort_order, id')
+    const rows = await query('SELECT id, name, designation, bio, category, photo, spotlight FROM team_members WHERE is_active = 1 ORDER BY sort_order, id')
     res.set('Cache-Control', 'no-cache')
     res.json(rows.map((m) => ({ ...m, spotlight: Boolean(m.spotlight) })))
   } catch (err) {

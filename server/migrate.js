@@ -10,7 +10,7 @@ import { defaultResources } from '../src/data/resourcesDefaults.js'
 import { styleFromBackground } from '../src/data/resourceStyles.js'
 import { seedPosts } from './seed-posts.js'
 import { defaultAnnouncements } from '../src/data/announcementDefaults.js'
-import { defaultTeam } from '../src/data/teamDefaults.js'
+import { defaultTeam, groupTeam } from '../src/data/teamDefaults.js'
 import { defaultTestimonials } from '../src/data/testimonialDefaults.js'
 import { seedBranches } from './seeds/branches.js'
 import { defaultProducts } from '../src/data/productCatalog.js'
@@ -57,12 +57,27 @@ async function main() {
     console.log(`✓ Seeded ${defaultAnnouncements.length} live update messages`)
   }
 
+  // Team sections (Founders / Core Committee / Key Leaders) came later: add the column and place the existing
+  // people once. From then on the section and order are managed in the admin portal.
+  const [[hasCategory]] = await db.query("SHOW COLUMNS FROM team_members LIKE 'category'")
+  if (!hasCategory) {
+    const [people] = await db.query('SELECT id, name FROM team_members ORDER BY sort_order, id')
+    await db.query("ALTER TABLE team_members ADD COLUMN category VARCHAR(20) NOT NULL DEFAULT 'leader' AFTER tag")
+    let order = 0
+    for (const section of groupTeam(people)) {
+      for (const m of section.members) {
+        await db.query('UPDATE team_members SET category = ?, sort_order = ? WHERE id = ?', [section.id, order++, m.id])
+      }
+    }
+    console.log(`✓ Sorted ${people.length} team members into sections`)
+  }
+
   const [[{ n: teamCount }]] = await db.query('SELECT COUNT(*) AS n FROM team_members')
   if (teamCount === 0) {
     for (const [i, m] of defaultTeam.entries()) {
       await db.query(
-        'INSERT INTO team_members (name, designation, bio, tag, spotlight, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
-        [m.name, m.designation, m.bio, m.tag, m.spotlight ? 1 : 0, i],
+        'INSERT INTO team_members (name, designation, bio, category, spotlight, sort_order) VALUES (?, ?, ?, ?, ?, ?)',
+        [m.name, m.designation, m.bio, m.category, m.spotlight ? 1 : 0, i],
       )
     }
     console.log(`✓ Seeded ${defaultTeam.length} leadership team members`)

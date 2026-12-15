@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from './adminApi.js'
 import { squarePhoto, uploadFile } from './imageUtils.js'
 import { AdminIcon, Empty, Field, Notice } from './ui.jsx'
-import { initialsOf } from '../data/teamDefaults.js'
+import { groupTeam, initialsOf, teamSections } from '../data/teamDefaults.js'
 
-const blank = { name: '', designation: '', bio: '', tag: '', photo: '', spotlight: false, is_active: true }
+const blank = { name: '', designation: '', bio: '', category: 'leader', photo: '', spotlight: false, is_active: true }
 
 function Avatar({ member, size = 56 }) {
   return member.photo
@@ -25,7 +25,7 @@ export default function Leadership() {
   const startNew = () => { setEditing('new'); setForm(blank); setMsg(null) }
   const startEdit = (m) => {
     setEditing(m.id)
-    setForm({ name: m.name, designation: m.designation || '', bio: m.bio || '', tag: m.tag || '', photo: m.photo || '', spotlight: Boolean(m.spotlight), is_active: Boolean(m.is_active) })
+    setForm({ name: m.name, designation: m.designation || '', bio: m.bio || '', category: m.category || 'leader', photo: m.photo || '', spotlight: Boolean(m.spotlight), is_active: Boolean(m.is_active) })
     setMsg(null)
   }
   const cancel = () => { setEditing(null); setForm(blank) }
@@ -60,16 +60,19 @@ export default function Leadership() {
       setMsg({ tone: 'error', text: err.message })
     }
   }
-  const move = async (index, dir) => {
-    const ids = team.map((m) => m.id)
-    const j = index + dir
-    if (j < 0 || j >= ids.length) return
-    ;[ids[index], ids[j]] = [ids[j], ids[index]]
+  const sections = groupTeam(team || [])
+  // Moves someone within their own section
+  const move = async (sectionId, index, dir) => {
+    const ids = sections.flatMap((s) => {
+      const list = s.members.map((m) => m.id)
+      if (s.id === sectionId) [list[index], list[index + dir]] = [list[index + dir], list[index]]
+      return list
+    })
     await api('/team/reorder', { method: 'POST', body: { ids } })
     load()
   }
   const toggle = async (m) => {
-    await api(`/team/${m.id}`, { method: 'PUT', body: { name: m.name, designation: m.designation, bio: m.bio, tag: m.tag, photo: m.photo, spotlight: Boolean(m.spotlight), is_active: !m.is_active } })
+    await api(`/team/${m.id}`, { method: 'PUT', body: { name: m.name, designation: m.designation, bio: m.bio, category: m.category, photo: m.photo, spotlight: Boolean(m.spotlight), is_active: !m.is_active } })
     load()
   }
   const remove = async (m) => {
@@ -97,7 +100,11 @@ export default function Leadership() {
             <Field label="Designation"><input maxLength={120} value={form.designation} onChange={set('designation')} placeholder="e.g. Director & Head of Operations" /></Field>
           </div>
           <Field label={`Short bio (${form.bio.length}/500)`}><textarea rows={3} maxLength={500} value={form.bio} onChange={set('bio')} /></Field>
-          <Field label="Tag" hint="Small label on the card, e.g. Operations, Board of Directors"><input maxLength={60} value={form.tag} onChange={set('tag')} /></Field>
+          <Field label="Section" hint="The heading this person appears under on the website">
+            <select value={form.category} onChange={set('category')}>
+              {teamSections.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
+            </select>
+          </Field>
           <label className="adm-check"><input type="checkbox" checked={form.spotlight} onChange={set('spotlight')} /> Show in the Managing Director spotlight on About Us (only one person)</label>
           <label className="adm-check"><input type="checkbox" checked={form.is_active} onChange={set('is_active')} /> Show on website</label>
         </div>
@@ -118,35 +125,38 @@ export default function Leadership() {
           <button type="button" className="adm-btn adm-btn-primary" onClick={startNew}><AdminIcon name="plus" /> Add team member</button>
         </div>
       </div>
-      <p className="adm-muted">The “Board of Directors &amp; Core Leadership” cards on the About Us and Team pages, in this order.</p>
+      <p className="adm-muted">The “Board of Directors &amp; Core Leadership” cards on the About Us and Team pages, in this order. To move someone to another section, click Edit and change “Section”.</p>
 
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
       {editing === 'new' && formEl}
 
-      {!team ? <div className="adm-loading">Loading…</div> : team.length === 0 ? <Empty>No team members yet.</Empty> : (
-        <ul className="adm-team-list">
-          {team.map((m, i) => (
-            <li key={m.id} className={m.is_active ? '' : 'is-hidden'}>
-              {editing === m.id ? formEl : (
-                <>
-                  <Avatar member={m} />
-                  <span className="adm-team-body">
-                    <b>{m.name} {m.spotlight ? <span className="adm-badge adm-status-converted">MD spotlight</span> : null} {!m.is_active && <span className="adm-badge adm-status-closed">Hidden</span>}</b>
-                    <small>{[m.designation, m.tag].filter(Boolean).join(' · ')}</small>
-                  </span>
-                  <span className="adm-res-actions">
-                    <button type="button" className="adm-icon-btn" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up"><AdminIcon name="up" /></button>
-                    <button type="button" className="adm-icon-btn" onClick={() => move(i, 1)} disabled={i === team.length - 1} aria-label="Move down"><AdminIcon name="down" /></button>
-                    <button type="button" className="adm-btn adm-btn-ghost" onClick={() => toggle(m)}>{m.is_active ? 'Hide' : 'Show'}</button>
-                    <button type="button" className="adm-btn adm-btn-ghost" onClick={() => startEdit(m)}>Edit</button>
-                    <button type="button" className="adm-icon-btn adm-danger" onClick={() => remove(m)} aria-label={`Remove ${m.name}`}><AdminIcon name="trash" /></button>
-                  </span>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
+      {!team ? <div className="adm-loading">Loading…</div> : team.length === 0 ? <Empty>No team members yet.</Empty> : sections.map((s) => s.members.length > 0 && (
+        <section key={s.id} className="adm-team-section">
+          <h2 className="adm-subtitle">{s.title} <small>({s.members.length})</small></h2>
+          <ul className="adm-team-list">
+            {s.members.map((m, i) => (
+              <li key={m.id} className={m.is_active ? '' : 'is-hidden'}>
+                {editing === m.id ? formEl : (
+                  <>
+                    <Avatar member={m} />
+                    <span className="adm-team-body">
+                      <b>{m.name} {m.spotlight ? <span className="adm-badge adm-status-converted">MD spotlight</span> : null} {!m.is_active && <span className="adm-badge adm-status-closed">Hidden</span>}</b>
+                      <small>{m.designation}</small>
+                    </span>
+                    <span className="adm-res-actions">
+                      <button type="button" className="adm-icon-btn" onClick={() => move(s.id, i, -1)} disabled={i === 0} aria-label="Move up"><AdminIcon name="up" /></button>
+                      <button type="button" className="adm-icon-btn" onClick={() => move(s.id, i, 1)} disabled={i === s.members.length - 1} aria-label="Move down"><AdminIcon name="down" /></button>
+                      <button type="button" className="adm-btn adm-btn-ghost" onClick={() => toggle(m)}>{m.is_active ? 'Hide' : 'Show'}</button>
+                      <button type="button" className="adm-btn adm-btn-ghost" onClick={() => startEdit(m)}>Edit</button>
+                      <button type="button" className="adm-icon-btn adm-danger" onClick={() => remove(m)} aria-label={`Remove ${m.name}`}><AdminIcon name="trash" /></button>
+                    </span>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <MdMessageForm />
       <GroupCompanies />

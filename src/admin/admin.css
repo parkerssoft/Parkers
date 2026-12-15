@@ -1425,6 +1425,10 @@
   object-fit: cover;
 }
 
+.adm-team-section {
+  margin-bottom: 26px;
+}
+
 .adm-team-list {
   list-style: none;
   margin: 0;

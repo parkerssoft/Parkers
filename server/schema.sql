@@ -146,6 +146,7 @@ CREATE TABLE IF NOT EXISTS team_members (
   designation VARCHAR(120) NULL,
   bio VARCHAR(500) NULL,
   tag VARCHAR(60) NULL,
+  category VARCHAR(20) NOT NULL DEFAULT 'leader',
   photo VARCHAR(300) NULL,
   spotlight TINYINT(1) NOT NULL DEFAULT 0,
   sort_order INT NOT NULL DEFAULT 0,

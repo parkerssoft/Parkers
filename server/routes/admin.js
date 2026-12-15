@@ -658,7 +658,7 @@ const memberSchema = z.object({
   name: z.string().trim().min(2, 'Enter the name.').max(120),
   designation: z.string().trim().max(120).optional().nullable().transform((v) => v || null),
   bio: z.string().trim().max(500).optional().nullable().transform((v) => v || null),
-  tag: z.string().trim().max(60).optional().nullable().transform((v) => v || null),
+  category: z.enum(['founder', 'core', 'leader'], { message: 'Choose a section.' }).optional(),
   photo: z.string().trim().max(300).optional().nullable().transform((v) => v || null)
     .refine((v) => !v || /^\/uploads\/[\w.-]+$/.test(v), 'Invalid photo.'),
   spotlight: z.boolean().default(false),
@@ -684,8 +684,8 @@ adminRouter.post('/team', wrap(async (req, res) => {
   if (data.spotlight) await query('UPDATE team_members SET spotlight = 0')
   const [{ next }] = await query('SELECT COALESCE(MAX(sort_order), 0) + 1 AS next FROM team_members')
   const result = await query(
-    'INSERT INTO team_members (name, designation, bio, tag, photo, spotlight, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [data.name, data.designation, data.bio, data.tag, data.photo, data.spotlight ? 1 : 0, data.is_active ? 1 : 0, next],
+    'INSERT INTO team_members (name, designation, bio, category, photo, spotlight, is_active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    [data.name, data.designation, data.bio, data.category || 'leader', data.photo, data.spotlight ? 1 : 0, data.is_active ? 1 : 0, next],
   )
   await logActivity(req, 'team_add', 'member', result.insertId, data.name)
   res.status(201).json({ id: result.insertId })
@@ -698,8 +698,8 @@ adminRouter.put('/team/:id', wrap(async (req, res) => {
   if (!existing) return bad(res, 'Team member not found.', 404)
   if (data.spotlight) await query('UPDATE team_members SET spotlight = 0 WHERE id <> ?', [req.params.id])
   await query(
-    'UPDATE team_members SET name = ?, designation = ?, bio = ?, tag = ?, photo = ?, spotlight = ?, is_active = ? WHERE id = ?',
-    [data.name, data.designation, data.bio, data.tag, data.photo, data.spotlight ? 1 : 0, data.is_active ? 1 : 0, req.params.id],
+    'UPDATE team_members SET name = ?, designation = ?, bio = ?, category = COALESCE(?, category), photo = ?, spotlight = ?, is_active = ? WHERE id = ?',
+    [data.name, data.designation, data.bio, data.category || null, data.photo, data.spotlight ? 1 : 0, data.is_active ? 1 : 0, req.params.id],
   )
   if (existing.photo && existing.photo !== data.photo) await removeUploadIfUnused(existing.photo)
   await logActivity(req, 'team_update', 'member', Number(req.params.id), data.name)
