@@ -123,7 +123,7 @@ export const loanCategories = [
       },
       {
         heading: 'Why apply through Parker’s',
-        body: 'Since 2004, Parker’s Consulting & Ventures has helped families across India finance their homes. We charge borrowers nothing for advice, coordinate property verification with the bank, collect documents from your home or office and keep you updated at every stage, from sanction letter to disbursement. One advisor, one point of contact, and offers from several banks to choose from.',
+        body: 'Since 2004, Parker’s Consulting & Ventures Pvt Ltd has helped families across India finance their homes. We charge borrowers nothing for advice, coordinate property verification with the bank, collect documents from your home or office and keep you updated at every stage, from sanction letter to disbursement. One advisor, one point of contact, and offers from several banks to choose from.',
       },
     ],
     eligibilitySalaried: salariedBasics,

@@ -34,7 +34,7 @@ const ORGANIZATION = {
 
 export const PAGE_SEO = {
   '/': {
-    title: 'Parker’s Consulting & Ventures | Loans & Insurance Advisory Since 2004',
+    title: 'Parker’s Consulting & Ventures Pvt Ltd | Loans & Insurance Advisory Since 2004',
     description: 'Compare home, business and personal loans and insurance from leading banks and insurers. Free expert advice, doorstep documentation and support across India.',
   },
   '/products': {
@@ -66,8 +66,8 @@ export const PAGE_SEO = {
     description: 'Call, email or request a callback from Parker’s advisors. Free consultation for loans and insurance. Corporate office: Apollo Square, Indore.',
   },
   '/team': {
-    title: 'Our Leadership Team | Parker’s Consulting & Ventures',
-    description: 'Meet the leadership team behind Parker’s Consulting & Ventures and their experience in banking, lending and financial services.',
+    title: 'Our Leadership Team | Parker’s Consulting & Ventures Pvt Ltd',
+    description: 'Meet the leadership team behind Parker’s Consulting & Ventures Pvt Ltd and their experience in banking, lending and financial services.',
   },
 }
 
@@ -111,7 +111,7 @@ export function applySeo(path, category) {
   setMeta('name', 'description', page.description)
   setCanonical(url)
   setMeta('property', 'og:type', 'website')
-  setMeta('property', 'og:site_name', 'Parker’s Consulting & Ventures')
+  setMeta('property', 'og:site_name', 'Parker’s Consulting & Ventures Pvt Ltd')
   setMeta('property', 'og:title', page.title)
   setMeta('property', 'og:description', page.description)
   setMeta('property', 'og:url', url)
@@ -154,8 +154,8 @@ export function applyPostSeo(post) {
       description,
       datePublished: post.published_at,
       dateModified: post.updated_at || post.published_at,
-      author: { '@type': 'Organization', name: 'Parker’s Consulting & Ventures' },
-      publisher: { '@type': 'Organization', name: 'Parker’s Consulting & Ventures', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
+      author: { '@type': 'Organization', name: 'Parker’s Consulting & Ventures Pvt Ltd' },
+      publisher: { '@type': 'Organization', name: 'Parker’s Consulting & Ventures Pvt Ltd', logo: { '@type': 'ImageObject', url: `${SITE_URL}/icon-512.png` } },
       mainEntityOfPage: url,
       ...(post.cover_image ? { image: post.cover_image.startsWith('http') ? post.cover_image : `${SITE_URL}${post.cover_image}` } : {}),
     },
@@ -165,7 +165,7 @@ export function applyPostSeo(post) {
 // Legal pages and the EMI calculator page
 for (const [slug, page] of Object.entries(legalPages)) PAGE_SEO[`/${slug}`] = page.seo
 PAGE_SEO['/gallery'] = {
-  title: 'Photo Gallery: Events & Achievements | Parker’s Consulting & Ventures',
+  title: 'Photo Gallery: Events & Achievements | Parker’s Consulting & Ventures Pvt Ltd',
   description: 'Photos from Parker’s events, partner meets, awards and offices across India.',
 }
 PAGE_SEO['/emi-calculator'] = {

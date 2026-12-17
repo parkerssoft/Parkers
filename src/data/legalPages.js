@@ -15,7 +15,7 @@ export const legalPages = {
     lede: 'How Parker’s collects, uses, shares and protects your personal information.',
     updated: '30 November 2026',
     seo: {
-      title: 'Privacy Policy | Parker’s Consulting & Ventures',
+      title: 'Privacy Policy | Parker’s Consulting & Ventures Pvt Ltd',
       description: 'How Parkers Consultings & Ventures Pvt Ltd collects, uses, shares and protects your personal data, and your rights under the Digital Personal Data Protection Act, 2023.',
     },
     sections: [
@@ -119,7 +119,7 @@ export const legalPages = {
     title: 'Grievance Redressal Mechanism',
     lede: 'How to raise a concern with Parker’s, and how we resolve it.',
     seo: {
-      title: 'Grievance Redressal Mechanism | Parker’s Consulting & Ventures',
+      title: 'Grievance Redressal Mechanism | Parker’s Consulting & Ventures Pvt Ltd',
       description: 'How customers can raise a grievance with Parkers Consultings & Ventures Pvt Ltd, response timelines and the details of our Nodal Grievance Redressal Officer.',
     },
     sections: [

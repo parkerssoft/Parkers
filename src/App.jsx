@@ -1583,7 +1583,7 @@ function WhyChooseSection() {
         <div className="section-heading">
           <div>
             <div className="eyebrow"><span></span> THE PARKER’S ADVANTAGE</div>
-            <h2>Why Parker’s vs. <em>Single Bank?</em></h2>
+            <h2>Why Parker’s? <em></em></h2>
           </div>
           <p>
             Visiting one bank gives you only their rigid product. At Parker’s, we bring all top lenders together so you always win.
@@ -3266,7 +3266,7 @@ function App() {
             <img className="brand-logo" src={parkerLogo} alt="" width="97" height="144" />
             <div className="brand-text">
               <span className="brand-name">Parker’s</span>
-              <span className="brand-tagline">Consulting &amp; Ventures</span>
+              <span className="brand-tagline">Consulting &amp; Ventures <span>Pvt. Ltd.</span></span>
             </div>
           </a>
 
