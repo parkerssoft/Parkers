@@ -3880,8 +3880,13 @@ footer,
 }
 
 /* Tabs: Founders, Core Committee, Key Leaders (one group shown at a time) */
+.showcase-switch.team-tabs {
+  display: flex;
+  margin: 0 auto 24px;
+}
+
 .team-tabs {
-  margin-bottom: 24px;
+  width: fit-content;
 }
 
 /* Flex instead of grid so an incomplete last row is centred */
