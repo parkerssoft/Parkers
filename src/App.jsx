@@ -2394,10 +2394,12 @@ function UsefulResourcesSection({ go }) {
             <div className="axis-card-info">
               <h3>{item.title}</h3>
               <p style={{ fontSize: '12px', color: 'var(--muted)', margin: 0, lineHeight: 1.5 }}>{item.desc}</p>
-              <div className="axis-card-meta">
-                <span><Icon name="clock" size={13} /> {item.meta}</span>
-                {item.views && <span>{item.views}</span>}
-              </div>
+              {(item.meta || item.views) && (
+                <div className="axis-card-meta">
+                  {item.meta && <span><Icon name="clock" size={13} /> {item.meta}</span>}
+                  {item.views && <span>{item.views}</span>}
+                </div>
+              )}
             </div>
           </article>
         ))}
