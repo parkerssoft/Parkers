@@ -598,6 +598,11 @@ function TeamAvatar({ member, className }) {
 }
 
 function LeadershipSection({ team }) {
+  const [tab, setTab] = useState('founder')
+  const sections = groupTeam(team).filter((s) => s.members.length > 0)
+  const shown = sections.find((s) => s.id === tab) || sections[0]
+  if (!shown) return null
+
   return (
     <div className="core-team-section">
       <div className="section-heading-left">
@@ -607,25 +612,40 @@ function LeadershipSection({ team }) {
           Decades of combined banking, risk underwriting, and financial technology leadership driving Parker’s pan-India growth.
         </p>
       </div>
-      {groupTeam(team).filter((s) => s.members.length > 0).map((s) => (
-        <section className={`team-group team-group-${s.id}`} key={s.id} aria-labelledby={`team-${s.id}`}>
-          <h3 className="team-group-title" id={`team-${s.id}`}>{s.title}</h3>
-          <div className="core-team-grid">
-            {s.members.map((m) => (
-              <div className="core-team-card" key={m.id || m.name}>
-                <div className="team-card-top">
-                  <TeamAvatar member={m} className="team-avatar" />
-                  <div className="team-card-info">
-                    <h4>{m.name}</h4>
-                    {m.designation && <span>{m.designation}</span>}
-                  </div>
+      <div className="showcase-switch catalog-tabs team-tabs" role="tablist" aria-label="Leadership group">
+        {sections.map((s) => (
+          <button key={s.id} id={`team-tab-${s.id}`} type="button" role="tab" aria-selected={shown.id === s.id} aria-controls="team-panel" className={shown.id === s.id ? 'active' : ''} onClick={() => setTab(s.id)}>
+            {shown.id === s.id && <motion.span layoutId="team-pill" className="showcase-pill" transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />}
+            <span className="showcase-switch-label">{s.title} <small>{s.members.length}</small></span>
+          </button>
+        ))}
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={shown.id}
+          id="team-panel"
+          role="tabpanel"
+          aria-labelledby={`team-tab-${shown.id}`}
+          className={`core-team-grid team-group-${shown.id}`}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+        >
+          {shown.members.map((m) => (
+            <div className="core-team-card" key={m.id || m.name}>
+              <div className="team-card-top">
+                <TeamAvatar member={m} className="team-avatar" />
+                <div className="team-card-info">
+                  <h3>{m.name}</h3>
+                  {m.designation && <span>{m.designation}</span>}
                 </div>
-                {m.bio && <p>{m.bio}</p>}
               </div>
-            ))}
-          </div>
-        </section>
-      ))}
+              {m.bio && <p>{m.bio}</p>}
+            </div>
+          ))}
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }

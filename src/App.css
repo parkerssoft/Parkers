@@ -3879,28 +3879,9 @@ footer,
   margin: 60px 0;
 }
 
-/* One block per section: Founders, Core Committee, Key Leaders */
-.team-group {
-  margin-top: 48px;
-}
-
-.team-group-title {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 0 0 22px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--heading);
-}
-
-.team-group-title::after {
-  content: '';
-  flex: 1;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold-400), var(--line) 45%, transparent);
+/* Tabs: Founders, Core Committee, Key Leaders (one group shown at a time) */
+.team-tabs {
+  margin-bottom: 24px;
 }
 
 /* Flex instead of grid so an incomplete last row is centred */
@@ -3918,7 +3899,7 @@ footer,
   min-width: 0;
 }
 
-.team-group-founder .core-team-grid {
+.team-group-founder.core-team-grid {
   --cols: 2;
 }
 
@@ -3967,7 +3948,7 @@ footer,
   flex-shrink: 0;
 }
 
-.team-card-info h4 {
+.team-card-info h3 {
   font-family: 'Manrope', sans-serif;
   font-size: 15px;
   font-weight: 800;
@@ -3996,7 +3977,7 @@ footer,
   font-size: 34px;
 }
 
-.team-group-founder .team-card-info h4 {
+.team-group-founder .team-card-info h3 {
   font-size: 20px;
 }
 
@@ -4015,7 +3996,7 @@ footer,
   font-size: 23px;
 }
 
-.team-group-core .team-card-info h4 {
+.team-group-core .team-card-info h3 {
   font-size: 16.5px;
 }
 
@@ -4672,15 +4653,9 @@ footer,
     gap: 18px;
   }
   .core-team-grid,
-  .team-group-founder .core-team-grid {
+  .team-group-founder.core-team-grid {
     --cols: 1;
     --gap: 16px;
-  }
-  .team-group {
-    margin-top: 36px;
-  }
-  .team-group-title {
-    font-size: 21px;
   }
   .team-group-founder .core-team-card {
     padding: 24px 20px;
@@ -7415,6 +7390,13 @@ img.team-avatar.has-photo {
     flex: 1;
     padding: 10px 8px;
     font-size: 13px;
+  }
+  .team-tabs button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+  .team-tabs small {
+    display: none;
   }
   .catalog-help {
     padding: 28px 22px;
