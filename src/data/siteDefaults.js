@@ -43,6 +43,11 @@ export const defaultSiteSettings = {
       'Champion of 0-Fee Borrower Advisory',
     ],
   },
+  // Zonal offices listed after the corporate office in the "Our presence" section (Home and About Us)
+  zonalOffices: [
+    { city: 'Mumbai', address: 'The Summit Business Park, Office No 926, Behind Guru Nanak Petrol Pump, Western Express Highway, Andheri East, Mumbai - 400069' },
+    { city: 'Delhi', address: 'B-338, 3rd Floor, Pacific Business Park, Sahibabad, Ghaziabad, Uttar Pradesh - 201010' },
+  ],
   // Footer "Group of Companies" list
   groupCompanies: defaultGroupCompanies,
   // Language menu in the top bar / header (switched on/off in /admin → Website settings)

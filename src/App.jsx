@@ -2035,17 +2035,11 @@ function ProductFlow() {
   )
 }
 
-// Offices under the presence map, after the corporate office (its address comes from Website settings)
-const ZONAL_OFFICES = [
-  { city: 'Mumbai', address: 'The Summit Business Park, Office No 926, Behind Guru Nanak Petrol Pump, Western Express Highway, Andheri East, Mumbai - 400069' },
-  { city: 'Delhi', address: 'B-338, 3rd Floor, Pacific Business Park, Sahibabad, Ghaziabad, Uttar Pradesh - 201010' },
-]
-
 function PresenceMap() {
-  const { stats: st, address } = useSite()
+  const { stats: st, address, zonalOffices } = useSite()
   const offices = [
     { title: 'Corporate office, Indore', address },
-    ...ZONAL_OFFICES.map((o) => ({ title: `Zonal office, ${o.city}`, address: o.address })),
+    ...zonalOffices.map((o) => ({ title: `Zonal office, ${o.city}`, address: o.address })),
   ]
   const stats = [
     { end: st.cities, suffix: '+', label: 'Cities' },

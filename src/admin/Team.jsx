@@ -143,6 +143,7 @@ const ACTION_LABELS = {
   team_delete: 'Removed a leadership team member',
   group_companies_update: 'Updated the group companies list',
   stats_update: 'Updated the company figures',
+  zonal_offices_update: 'Updated the zonal offices',
   md_message_update: 'Updated the Managing Director message',
   gallery_update: 'Updated a gallery photo',
   gallery_reorder: 'Reordered gallery photos',
@@ -208,6 +209,7 @@ export function Settings() {
     <div className="adm-page adm-narrow">
       <h1 className="adm-title">Website settings</h1>
       <SiteSettingsForm />
+      <ZonalOfficesForm />
       <LanguageSwitch />
       <StatsForm />
       {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
@@ -226,6 +228,49 @@ export function Settings() {
         )}
       </section>
     </div>
+  )
+}
+
+/** Zonal offices shown after the corporate office in the "Our presence" section. */
+function ZonalOfficesForm() {
+  const [rows, setRows] = useState(null)
+  const [msg, setMsg] = useState(null)
+  const [saving, setSaving] = useState(false)
+  useEffect(() => { api('/settings/site').then((s) => setRows(s.zonalOffices || [])).catch(() => {}) }, [])
+  if (!rows) return null
+
+  const update = (i, k, v) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
+  const save = async (e) => {
+    e.preventDefault()
+    setSaving(true)
+    setMsg(null)
+    try {
+      await api('/settings/zonal-offices', { method: 'PUT', body: { offices: rows } })
+      setMsg({ tone: 'success', text: 'Saved. The Home and About Us pages show the updated offices.' })
+    } catch (err) {
+      setMsg({ tone: 'error', text: err.message })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="adm-card adm-form" onSubmit={save}>
+      <h2 className="adm-subtitle">Zonal offices</h2>
+      <p className="adm-field-hint">Shown below the corporate office in the “Our presence” section on the Home and About Us pages.</p>
+      {rows.map((r, i) => (
+        <div className="adm-office-row" key={i}>
+          <Field label="City"><input required minLength={2} maxLength={60} value={r.city} onChange={(e) => update(i, 'city', e.target.value)} placeholder="e.g. Mumbai" /></Field>
+          <Field label="Full address"><textarea required minLength={5} rows={2} maxLength={300} value={r.address} onChange={(e) => update(i, 'address', e.target.value)} /></Field>
+          <button type="button" className="adm-icon-btn adm-danger" onClick={() => setRows(rows.filter((_, j) => j !== i))} aria-label={`Remove ${r.city || 'this'} office`}><AdminIcon name="trash" /></button>
+        </div>
+      ))}
+      {msg && <Notice tone={msg.tone}>{msg.text}</Notice>}
+      <div className="adm-actions">
+        {rows.length < 10 && <button type="button" className="adm-btn adm-btn-ghost" onClick={() => setRows([...rows, { city: '', address: '' }])}><AdminIcon name="plus" /> Add zonal office</button>}
+        <button className="adm-btn adm-btn-primary" disabled={saving}>{saving ? 'Saving…' : 'Save zonal offices'}</button>
+      </div>
+    </form>
   )
 }
 
@@ -326,7 +371,7 @@ function SiteSettingsForm() {
           <Field label="Email"><input required type="email" value={form.email} onChange={set('email')} /></Field>
           <Field label="WhatsApp number" hint="Leave empty to hide WhatsApp links."><input value={form.whatsapp} onChange={set('whatsapp')} placeholder="+91 83590 77000" /></Field>
         </div>
-        <Field label="Office address (footer)"><textarea rows={2} maxLength={300} value={form.address} onChange={set('address')} /></Field>
+        <Field label="Corporate office address" hint="Footer, Contact page and the “Our presence” section."><textarea rows={2} maxLength={300} value={form.address} onChange={set('address')} /></Field>
       </section>
 
       <section className="adm-card adm-form">

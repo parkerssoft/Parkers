@@ -188,6 +188,7 @@ npm run admin:create -- --email you@parkersconsultings.com --name "Your Name"
 - **Testimonials:** add, edit, reorder, hide or remove the customer stories in the home page “Real Stories” carousel (name, role, city, product badge, star rating, optional photo).
 - **Branches:** the office directory on the DSA page (state, city, pincode, type, contact person, email, address; phone numbers are never shown). A switch at the top hides or shows the whole section. Search and filter by state, add/edit/hide/delete, export to CSV, and (admins) import a CSV — your branch spreadsheet saved as CSV works as-is, choosing either “add” or “replace the whole list”.
 - **Website settings → Language menu:** one switch shows or hides the language menu (Hindi, Marathi, Gujarati, Bengali, Punjabi, Tamil, Telugu, Kannada, Malayalam, Odia). Pages are translated automatically by Google Translate, which is loaded only when a visitor picks a language.
+- **Website settings → Zonal offices:** add, edit or remove the offices listed below the corporate office in the “Our presence” section (Home and About Us).
 - **Website settings → Company figures:** founding year, years, cities, states, branches, partner banks, insurers, rating, borrowers and DSA partners, used everywhere on the site; change them once here.
 - **Admin users:** Administrators manage everything; Editors manage leads, blog, social cards, gallery and leadership.
 - **Activity log:** who changed what, and when.

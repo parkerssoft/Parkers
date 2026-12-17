@@ -1497,12 +1497,24 @@
   gap: 8px;
 }
 
+.adm-office-row {
+  display: grid;
+  grid-template-columns: 180px 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.adm-office-row .adm-danger {
+  align-self: center;
+}
+
 @media (max-width: 860px) {
   .adm-team-list > li {
     flex-wrap: wrap;
   }
   .adm-team-form-grid,
-  .adm-company-row {
+  .adm-company-row,
+  .adm-office-row {
     grid-template-columns: 1fr;
   }
 }

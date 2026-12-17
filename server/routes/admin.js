@@ -527,6 +527,24 @@ adminRouter.put('/settings/stats', requireRole('admin'), wrap(async (req, res) =
   res.json({ ok: true })
 }))
 
+// Zonal offices in the "Our presence" section: administrators only, like the corporate address
+adminRouter.put('/settings/zonal-offices', requireRole('admin'), wrap(async (req, res) => {
+  const { data, error } = validate(
+    z.object({
+      offices: z.array(z.object({
+        city: z.string().trim().min(2, 'Enter the city of each zonal office.').max(60),
+        address: z.string().trim().min(5, 'Enter the address of each zonal office.').max(300),
+      })).max(10, 'You can add up to 10 zonal offices.'),
+    }),
+    req.body,
+  )
+  if (error) return bad(res, error)
+  const current = await getSiteSettings()
+  await saveSiteSettings({ ...current, zonalOffices: data.offices })
+  await logActivity(req, 'zonal_offices_update', 'settings', null, data.offices.map((o) => o.city).join(', ') || 'None')
+  res.json({ ok: true })
+}))
+
 // Managing Director message: editors can change it with the leadership team
 adminRouter.put('/settings/md-message', wrap(async (req, res) => {
   const { data, error } = validate(
