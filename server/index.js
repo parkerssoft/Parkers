@@ -106,7 +106,7 @@ if (fs.existsSync(indexPath)) {
       `<meta name="description" content="${escapeHtml(meta.description)}" />`,
       `<link rel="canonical" href="${escapeHtml(url)}" />`,
       `<meta property="og:type" content="${meta.type || 'website'}" />`,
-      `<meta property="og:site_name" content="Parker’s Consulting &amp; Ventures" />`,
+      `<meta property="og:site_name" content="Parker’s Consulting &amp; Ventures Pvt Ltd" />`,
       `<meta property="og:title" content="${escapeHtml(meta.title)}" />`,
       `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
       `<meta property="og:url" content="${escapeHtml(url)}" />`,
