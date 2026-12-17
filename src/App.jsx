@@ -2035,8 +2035,18 @@ function ProductFlow() {
   )
 }
 
+// Offices under the presence map, after the corporate office (its address comes from Website settings)
+const ZONAL_OFFICES = [
+  { city: 'Mumbai', address: 'The Summit Business Park, Office No 926, Behind Guru Nanak Petrol Pump, Western Express Highway, Andheri East, Mumbai - 400069' },
+  { city: 'Delhi', address: 'B-338, 3rd Floor, Pacific Business Park, Sahibabad, Ghaziabad, Uttar Pradesh - 201010' },
+]
+
 function PresenceMap() {
-  const st = useSite().stats
+  const { stats: st, address } = useSite()
+  const offices = [
+    { title: 'Corporate office, Indore', address },
+    ...ZONAL_OFFICES.map((o) => ({ title: `Zonal office, ${o.city}`, address: o.address })),
+  ]
   const stats = [
     { end: st.cities, suffix: '+', label: 'Cities' },
     { end: st.states, suffix: '+', label: 'States' },
@@ -2065,9 +2075,13 @@ function PresenceMap() {
             </div>
           ))}
         </div>
-        <div className="presence-office">
-          <span className="presence-office-icon"><Icon name="pin" size={22} /></span>
-          <p><strong>Corporate office</strong>Apollo Square, Race Course Road, Indore (M.P.)</p>
+        <div className="presence-offices">
+          {offices.map((o) => (
+            <div className="presence-office" key={o.title}>
+              <span className="presence-office-icon"><Icon name="pin" size={22} /></span>
+              <p><strong>{o.title}</strong>{o.address}</p>
+            </div>
+          ))}
         </div>
       </div>
 

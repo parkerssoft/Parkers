@@ -2261,8 +2261,13 @@ a {
   color: var(--muted);
 }
 
+.presence-offices {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
 .presence-office {
-  margin-top: 16px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -2285,6 +2290,7 @@ a {
 .presence-office p {
   margin: 0;
   font-size: 13.5px;
+  line-height: 1.55;
   color: var(--muted);
 }
 
