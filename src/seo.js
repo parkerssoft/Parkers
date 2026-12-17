@@ -50,7 +50,7 @@ export const PAGE_SEO = {
     description: 'Compare health, term life, motor, travel and business insurance from India’s leading insurers, with free advice and claim support from Parker’s.',
   },
   '/about-us': {
-    title: 'About Parker’s Consulting & Ventures | Since 2004, Indore',
+    title: 'About Parker’s Consulting & Ventures Pvt Ltd | Since 2004, Indore',
     description: 'Headquartered in Indore, Parker’s has helped borrowers and businesses across India find the right loans and insurance since 2004. Meet our story and team.',
   },
   '/dsa': {
