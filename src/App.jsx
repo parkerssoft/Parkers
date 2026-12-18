@@ -3435,10 +3435,10 @@ function App() {
                   </p>
 
                   <div className="hero-actions">
-                    <a href="#products" className="button button-gold">
+                    <a href="/loan" onClick={go('/loan')} className="button button-gold">
                       Explore Loan Solutions <Icon name="arrow" size={17} />
                     </a>
-                    <a href="#emi-calc" className="button button-outline">
+                    <a href="/emi-calculator" onClick={go('/emi-calculator')} className="button button-outline">
                       Calculate EMI <span>↗</span>
                     </a>
                   </div>
@@ -3675,7 +3675,7 @@ function App() {
           <div className="footer-cols-grid">
             {/* Column 1: Company Profile, Social Icons, and Group of Companies */}
             <div className="footer-col footer-col-company">
-              <h2 className="footer-brand-title notranslate" translate="no">PARKER`S CONSULTING &amp; VENTURES PRIVATE LIMITED</h2>
+              <h2 className="footer-brand-title notranslate" translate="no">PARKER’S CONSULTING &amp; VENTURES PRIVATE LIMITED</h2>
               <p className="footer-company-desc">
                 We are one of the Largest Corporate DSA and Fastest Loan Distribution Company in India.
               </p>

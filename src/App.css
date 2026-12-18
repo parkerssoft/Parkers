@@ -7646,3 +7646,80 @@ html.translated-ltr strong > .brand-keep:only-child {
   aspect-ratio: 612 / 740;
   width: 100%;
 }
+
+/* ===== Phones: keep buttons, badges and small labels tidy ===== */
+.product-feat-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.product-features-row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hero-quick-badge {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .catalog-tabs button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  /* Hero: two full-width buttons, ticks as a short list */
+  .hero-actions,
+  .about-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .hero-actions .button,
+  .about-hero-actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+  .hero-points {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 24px;
+    font-size: 13px;
+  }
+  .hero-points i {
+    flex-shrink: 0;
+  }
+  /* Eligibility card: badge above the title instead of squeezing it */
+  .hero-quick-card-head {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  /* EMI calculator: value boxes drop below long labels; buttons full width */
+  .emi-label-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .emi-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .emi-actions .button {
+    width: 100%;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
+
+/* Product pages: the process card sits directly in the page, so give it the page width and side margins */
+.category-page > .product-journey {
+  width: min(1192px, calc(100% - 36px));
+  margin-left: auto;
+  margin-right: auto;
+}
