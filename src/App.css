@@ -4666,8 +4666,19 @@ footer,
     text-align: center;
     gap: 24px;
   }
+  .md-quote-content {
+    text-align: left;
+  }
   .md-credentials {
-    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .md-credentials span {
+    align-items: flex-start;
+  }
+  .md-credentials svg {
+    flex-shrink: 0;
+    margin-top: 2px;
   }
   .vision-mission-grid {
     grid-template-columns: 1fr;
@@ -4747,6 +4758,12 @@ video {
     .core-team-grid {
       --cols: 2;
     }
+    .md-layout {
+      grid-template-columns: 180px 1fr;
+    }
+    .contact-copy {
+      padding: 48px 32px;
+    }
   }
   .timeline-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -4761,12 +4778,6 @@ video {
   }
   .highlight-box:nth-child(2n) {
     border-right: none;
-  }
-  .md-layout {
-    grid-template-columns: 180px 1fr;
-  }
-  .contact-copy {
-    padding: 48px 32px;
   }
 }
 
