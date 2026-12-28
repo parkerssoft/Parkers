@@ -3159,6 +3159,9 @@ function InnerPage({ page, go }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(null)
+  // After a menu item is clicked, that menu fades out and stays closed until the mouse comes back to it
+  const [pickedMenu, setPickedMenu] = useState(null)
+  const [pickedSlug, setPickedSlug] = useState(null)
   const [isScrolled, setIsScrolled] = useState(false)
   const [scrollProgress, setScrollProgress] = useState(0)
   const [quickLoanType, setQuickLoanType] = useState('Home Loan')
@@ -3196,6 +3199,14 @@ function App() {
   const startPath = currentPath()
   const initialPath = isRoute(startPath) ? startPath : '/'
   const [activePage, setActivePage] = useState(initialPath)
+  const mainRef = useRef(null)
+  const firstRoute = useRef(true)
+  // New page fades in instead of switching abruptly
+  useEffect(() => {
+    if (firstRoute.current) { firstRoute.current = false; return }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    mainRef.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' })
+  }, [activePage])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -3231,6 +3242,14 @@ function App() {
     setMenuOpen(false)
     setDropdownOpen(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  // Menu item clicked: highlight it, let the menu fade out, open the page
+  const pickFromMenu = (menu, slug) => (event) => {
+    setPickedMenu(menu)
+    setPickedSlug(slug)
+    window.setTimeout(() => setPickedSlug(null), 600)
+    go(slug)(event)
   }
 
   // Check if current route matches a dedicated category page
@@ -3283,7 +3302,7 @@ function App() {
           <div className="header-actions">
             {site.showLanguage && <LanguagePicker className="lang-picker-mobile" />}
             <ThemeToggle />
-            <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+            <button className="menu-toggle" onClick={() => { setPickedMenu(null); setMenuOpen(!menuOpen) }} aria-label="Toggle menu">
               <Icon name={menuOpen ? 'close' : 'menu'} size={26} />
             </button>
           </div>
@@ -3297,14 +3316,15 @@ function App() {
             </a>
             {/* Hover Sub-Menu for Loans (Ruloans-inspired mega dropdown) */}
             <div
-              className={`nav-item-dropdown ${dropdownOpen === 'loans' ? 'open' : ''}`}
-              onMouseEnter={() => setDropdownOpen('loans')}
+              className={`nav-item-dropdown ${dropdownOpen === 'loans' ? 'open' : ''}${pickedMenu === 'loans' ? ' just-picked' : ''}`}
+              onMouseEnter={() => { setPickedMenu(null); setDropdownOpen('loans') }}
               onMouseLeave={() => setDropdownOpen(null)}
             >
               <button
                 className={`nav-dropdown-trigger ${activePage.includes('loan') || activePage.includes('capital') ? 'active' : ''}`}
                 onClick={(e) => {
                   e.preventDefault()
+                  setPickedMenu(null)
                   setDropdownOpen(dropdownOpen === 'loans' ? null : 'loans')
                 }}
                 aria-expanded={dropdownOpen === 'loans'}
@@ -3316,9 +3336,9 @@ function App() {
                   {loanCategories.map((item) => (
                     <a
                       key={item.id}
-                      className="dropdown-link"
+                      className={`dropdown-link${pickedSlug === item.slug ? ' is-picked' : ''}`}
                       href={item.slug}
-                      onClick={go(item.slug)}
+                      onClick={pickFromMenu('loans', item.slug)}
                     >
                       <span className="dropdown-link-icon">
                         <Icon name={item.icon} size={18} />
@@ -3335,14 +3355,15 @@ function App() {
 
             {/* Hover Sub-Menu for Insurance */}
             <div
-              className={`nav-item-dropdown ${dropdownOpen === 'insurance' ? 'open' : ''}`}
-              onMouseEnter={() => setDropdownOpen('insurance')}
+              className={`nav-item-dropdown ${dropdownOpen === 'insurance' ? 'open' : ''}${pickedMenu === 'insurance' ? ' just-picked' : ''}`}
+              onMouseEnter={() => { setPickedMenu(null); setDropdownOpen('insurance') }}
               onMouseLeave={() => setDropdownOpen(null)}
             >
               <button
                 className={`nav-dropdown-trigger ${activePage.includes('insurance') ? 'active' : ''}`}
                 onClick={(e) => {
                   e.preventDefault()
+                  setPickedMenu(null)
                   setDropdownOpen(dropdownOpen === 'insurance' ? null : 'insurance')
                 }}
                 aria-expanded={dropdownOpen === 'insurance'}
@@ -3354,9 +3375,9 @@ function App() {
                 {insuranceCategories.map((item) => (
                   <a
                     key={item.id}
-                    className="dropdown-link"
+                    className={`dropdown-link${pickedSlug === item.slug ? ' is-picked' : ''}`}
                     href={item.slug}
-                    onClick={go(item.slug)}
+                    onClick={pickFromMenu('insurance', item.slug)}
                   >
                     <span className="dropdown-link-icon">
                       <Icon name={item.icon} size={18} />
@@ -3393,7 +3414,7 @@ function App() {
       </header>
 
       {/* Main Content Area */}
-      <main>
+      <main ref={mainRef}>
         {awaitingCatalog ? (
           <div className="page-loading" aria-busy="true" />
         ) : currentCategory ? (

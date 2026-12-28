@@ -582,6 +582,49 @@ a {
   color: var(--gold-500);
 }
 
+/* Click feedback: the item presses in, then shows as chosen while the menu fades out */
+.dropdown-link:active {
+  transform: translateX(4px) scale(0.97);
+  background: var(--gold-light);
+  transition-duration: 0.08s;
+}
+
+.dropdown-link.is-picked {
+  background: var(--gold-light);
+  color: var(--gold-text);
+  box-shadow: inset 0 0 0 1px var(--gold-400);
+}
+
+.dropdown-link.is-picked .dropdown-link-icon {
+  background: var(--gold-gradient);
+  color: var(--navy-deep);
+}
+
+/* Desktop menu: a menu that was just used fades out and stays closed while the mouse is still over it */
+@media (min-width: 1200px) {
+  .nav-item-dropdown.just-picked:not(.open) .nav-dropdown-menu {
+    display: flex;
+    pointer-events: none;
+    animation: dropdownOut 0.32s ease-in forwards;
+  }
+
+  .nav-item-dropdown.just-picked:not(.open) .nav-dropdown-trigger svg {
+    transform: none;
+    color: var(--muted);
+  }
+}
+
+@keyframes dropdownOut {
+  0%, 35% { opacity: 1; transform: translateY(0); visibility: visible; }
+  100% { opacity: 0; transform: translateY(6px); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-item-dropdown.just-picked:not(.open) .nav-dropdown-menu {
+    display: none;
+  }
+}
+
 .dropdown-link-text b {
   display: block;
   font-size: 13px;
