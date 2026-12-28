@@ -149,9 +149,9 @@ export const loanCategories = [
     },
     shortDesc: 'Collateral-free funds for any need',
     heroTag: 'NO COLLATERAL · QUICK DIGITAL PROCESS',
-    heroTitle: 'Personal Loans for',
-    heroTitleEm: 'Life’s Big Moments',
-    heroDesc: 'Weddings, travel, education, medical bills or consolidating costly debt: compare collateral-free personal loan offers from leading banks and get expert help choosing the right amount and EMI for your budget.',
+    heroTitle: 'Personal Loans That Bring',
+    heroTitleEm: 'Your Dreams to Life',
+    heroDesc: 'From dream weddings and memorable vacations to higher education, medical emergencies, home renovations or debt consolidation, Parker’s helps you find the right financial solution for every milestone in life.\n\nCompare collateral-free personal loan offerings from leading banks and NBFCs, with competitive interest rates, flexible repayment options, simplified digital journeys and expert guidance.\n\n**Your Dreams. Your Aspirations. Our Commitment.**',
     badges: ['No collateral', 'Minimal paperwork', 'Fast approval', 'Flexible EMIs'],
     highlights: [
       { label: 'Security needed', value: 'None', suffix: 'unsecured loan' },
@@ -162,16 +162,16 @@ export const loanCategories = [
     partners: pick(BANKS, ['hdfc', 'icici', 'axis', 'kotak', 'idfc', 'indusind', 'yes', 'rbl']),
     guide: [
       {
-        heading: 'What is a personal loan?',
-        body: 'A personal loan is an unsecured loan: you do not pledge property, gold or any other asset. Lenders approve it based on your income, employer profile, credit score and existing obligations. Because there is no collateral, pricing varies widely from one borrower to another, which is why comparing offers matters more for personal loans than almost any other product.',
+        heading: 'What is a Personal Loan?',
+        body: 'A personal loan is an unsecured credit facility that allows you to meet your financial needs without pledging any collateral or assets.\n\nLenders assess your eligibility based on factors such as income, employment profile, credit history, repayment capacity and existing financial obligations. Loan amounts, interest rates and repayment terms may vary across lenders and individual borrower profiles.\n\nAt Parker’s, we simplify your borrowing journey by helping you compare personalised offers from leading banks and NBFCs, enabling you to choose a loan that aligns with your financial needs and repayment capacity.',
       },
       {
-        heading: 'Smart ways to use a personal loan',
-        body: 'Personal loans work best for planned, one-time expenses such as a wedding, home renovation, higher studies or a medical emergency, and for consolidating several high-interest credit card balances into one predictable EMI. Borrow only what you need and choose a tenure that keeps your total EMIs comfortably within your monthly income.',
+        heading: 'Smart Ways to Use a Personal Loan',
+        body: 'A personal loan offers the flexibility to fulfil your aspirations, manage planned expenses and address unexpected financial needs.\n\n- Weddings & Celebrations: Make life’s special moments memorable.\n- Home Renovation: Upgrade your living space without exhausting your savings.\n- Education & Skill Development: Invest in your future and professional growth.\n- Travel & Lifestyle: Finance your dream vacation or planned lifestyle expenses.\n- Medical Emergencies: Manage unforeseen healthcare expenses.\n- Debt Consolidation: Combine multiple high-interest debts into a single, manageable EMI, where this reduces your overall borrowing cost.\n\nResponsible borrowing begins with choosing the right loan amount, evaluating the total cost of borrowing and selecting a repayment tenure that comfortably aligns with your monthly income and financial commitments.\n\n**Borrow Smart. Live Your Aspirations. Stay Financially in Control.**',
       },
       {
-        heading: 'How Parker’s helps you borrow better',
-        body: 'Our advisors understand each partner bank’s preferred customer profile. We match your application with lenders likely to approve it on good terms, avoid multiple unnecessary credit enquiries, and walk you through charges, foreclosure terms and insurance add-ons before you sign.',
+        heading: 'How Parker’s Helps You Borrow Smarter',
+        body: 'At Parker’s, we go beyond simply connecting you with lenders. Our deep understanding of lending policies, eligibility criteria and customer profiles across leading banks and NBFCs helps us identify loan offerings suited to your financial requirements.\n\n- Intelligent Lender Matching: Identify lenders aligned with your profile and borrowing needs.\n- Multiple Choices: Compare loan amounts, interest rates, processing fees and repayment options.\n- Credit Profile Protection: Minimise unnecessary loan applications and credit enquiries.\n- Complete Transparency: Understand applicable charges, prepayment conditions, foreclosure terms and insurance add-ons before making a commitment.\n- End-to-End Assistance: Receive expert guidance throughout your borrowing journey, from application to disbursement.\n\nOur objective is to help you access the right loan, from the right lender, on the most suitable terms available for your profile.\n\n**The Right Lender. The Right Loan. A Smarter Borrowing Experience.**',
       },
     ],
     eligibilitySalaried: salariedBasics,
@@ -209,16 +209,16 @@ export const loanCategories = [
     partners: pick(BANKS, ['hdfc', 'icici', 'axis', 'kotak', 'idfc', 'indusind', 'bandhan', 'au']),
     guide: [
       {
-        heading: 'Choosing the right business loan',
-        body: 'Business finance comes in many shapes: unsecured term loans, loans against property, machinery finance, cash credit and overdraft limits. The right choice depends on what you are funding, how quickly the investment pays back and what security you can offer. Parker’s advisors start with your business plan and recommend the structure that keeps repayments in step with your cash flow.',
+        heading: 'Choosing the Right Business Loan for Your Growth',
+        body: 'Every business has unique financial requirements, and choosing the right financing solution is essential for sustainable growth. Whether you need short-term working capital or long-term funding for expansion, different loan products serve different business needs.\n\n- Unsecured Business Loans: Access funds without pledging collateral for operational and growth requirements.\n- Loans Against Property: Leverage your residential or commercial property to access funding.\n- Machinery & Equipment Finance: Invest in technology, equipment and manufacturing capabilities.\n- Cash Credit & Overdraft Facilities: Manage working capital requirements and seasonal cash flow fluctuations.\n- Secured SME Term Loans: Finance business expansion, infrastructure and long-term investments.\n\nAt Parker’s, our advisors understand your business requirements, operating cycle, cash flows and growth ambitions. Leveraging our extensive network of leading banks and NBFCs, we help you identify suitable financing solutions based on funding requirements, borrowing costs and repayment capacity.\n\n**The Right Finance. The Right Structure. Sustainable Business Growth.**',
       },
       {
-        heading: 'What lenders look for in an MSME borrower',
-        body: 'Banks review your business vintage, turnover trend, profitability, GST and ITR filings, banking conduct and the credit history of the business and its promoters. Clean, consistent financials make a big difference. We help you present your file the way credit teams expect to see it, which improves approval odds and the terms you are offered.',
+        heading: 'What Lenders Look for in an MSME Borrower',
+        body: 'Banks and NBFCs evaluate multiple financial and non-financial parameters to assess the creditworthiness, financial stability and repayment capacity of a business.\n\nKey factors include:\n\n- Business Vintage & Stability: Years of operation, industry profile and business track record.\n- Turnover & Growth Trends: Revenue consistency and business growth over time.\n- Profitability & Cash Flows: Financial health and ability to service debt.\n- Banking Conduct: Transaction patterns, average balances and repayment discipline.\n- Financial & Statutory Compliance: GST returns, income tax returns and financial statements, as applicable.\n- Credit History: Credit profile of the business, promoters and existing borrowing obligations.\n- Industry Outlook: Business model, sector dynamics and future growth potential.\n\nAt Parker’s, our deep understanding of lender-specific credit policies helps us position your application with suitable lending partners. We assist you in preparing accurate and complete documentation, identifying potential eligibility gaps and navigating the credit assessment process efficiently.\n\n**Stronger Applications. Better Lender Alignment. Greater Possibilities.**',
       },
       {
-        heading: 'Business loans across India with Parker’s',
-        body: 'From our headquarters in Indore and our network across India, Parker’s works with private, public sector and small finance banks. That breadth means we can place first-time borrowers, growing SMEs and established manufacturers with lenders that understand their industry.',
+        heading: 'Empowering Businesses Across India with Parker’s',
+        body: 'Headquartered in Indore, Parker’s leverages its extensive pan-India distribution network, presence across 200+ locations and partnerships with leading private sector banks, public sector banks, small finance banks and NBFCs to make business finance more accessible.\n\nFrom first-time borrowers, entrepreneurs and small traders to growing MSMEs, established SMEs and large manufacturers, we cater to diverse business segments across industries and geographies.\n\nOur deep understanding of regional markets, industry dynamics and lender-specific credit policies enables us to connect businesses with suitable financing partners. By combining local market expertise, strong lender relationships and technology-enabled processes, we simplify access to both secured and unsecured business finance.\n\n**National Reach. Local Expertise. Financial Solutions for Every Stage of Growth.**',
       },
     ],
     eligibilitySalaried: ['Salaried applicants are usually better served by a personal loan or loan against property; ask our advisor which suits you'],

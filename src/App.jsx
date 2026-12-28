@@ -591,6 +591,47 @@ function useTeam() {
   return team
 }
 
+/**
+ * Plain text from the admin portal shown with simple formatting:
+ * a blank line starts a new paragraph, lines starting with "- " become a bullet list
+ * ("Label: text" shows the label in bold), and a line wrapped in **double stars** is a bold closing line.
+ */
+function RichText({ text = '', className }) {
+  const blocks = String(text).replace(/\r\n/g, '\n').split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean)
+  const out = []
+  for (const [i, block] of blocks.entries()) {
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean)
+    let para = []
+    let list = []
+    const flushPara = () => {
+      if (!para.length) return
+      const t = para.join(' ')
+      const bold = /^\*\*(.+)\*\*$/.exec(t)
+      out.push(bold ? <p className="rich-tagline" key={`${i}-${out.length}`}>{bold[1]}</p> : <p key={`${i}-${out.length}`}>{t}</p>)
+      para = []
+    }
+    const flushList = () => {
+      if (!list.length) return
+      out.push(
+        <ul className="rich-list" key={`${i}-${out.length}`}>
+          {list.map((item) => {
+            const m = /^([^:]{2,60}):\s+(.+)$/.exec(item)
+            return <li key={item}>{m ? <><strong>{m[1]}:</strong> {m[2]}</> : item}</li>
+          })}
+        </ul>,
+      )
+      list = []
+    }
+    for (const line of lines) {
+      const bullet = /^[-•]\s+(.+)$/.exec(line)
+      if (bullet) { flushPara(); list.push(bullet[1]) } else { flushList(); para.push(line) }
+    }
+    flushPara()
+    flushList()
+  }
+  return <div className={className ? `rich-text ${className}` : 'rich-text'}>{out}</div>
+}
+
 function TeamAvatar({ member, className }) {
   return member.photo
     ? <img className={`${className} has-photo`} src={member.photo} alt={member.name} loading="lazy" />
@@ -2475,7 +2516,7 @@ function CategoryPage({ category, go }) {
               {category.heroTitle}{' '}
               <em>{category.heroTitleEm}</em>
             </h1>
-            <p>{category.heroDesc}</p>
+            <RichText className="category-hero-desc" text={category.heroDesc} />
 
             <div className="category-badges-row">
               {category.badges.map((b) => (
@@ -2620,7 +2661,7 @@ function CategoryPage({ category, go }) {
               {category.guide.map((g) => (
                 <article key={g.heading}>
                   <h3>{g.heading}</h3>
-                  <p>{g.body}</p>
+                  <RichText text={g.body} />
                 </article>
               ))}
             </div>

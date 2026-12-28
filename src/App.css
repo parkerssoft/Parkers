@@ -7816,3 +7816,63 @@ html.translated-ltr strong > .brand-keep:only-child {
   margin-left: auto;
   margin-right: auto;
 }
+
+/* Formatted text from the admin portal (product banner and guide sections) */
+.rich-text {
+  display: grid;
+  gap: 12px;
+}
+
+.category-guide-grid .rich-text p {
+  margin: 0;
+}
+
+.rich-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.rich-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.rich-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold-400);
+}
+
+.rich-list strong {
+  color: var(--heading);
+}
+
+.rich-text .rich-tagline {
+  font-family: 'Manrope', sans-serif;
+  font-weight: 800;
+  color: var(--heading);
+}
+
+.category-hero .category-hero-desc {
+  max-width: 560px;
+  margin-bottom: 24px;
+}
+
+.category-hero .category-hero-desc p {
+  margin: 0;
+}
+
+.category-hero .category-hero-desc .rich-tagline {
+  color: var(--gold-300);
+}

@@ -4,6 +4,9 @@ import { AdminIcon, Field, Notice } from './ui.jsx'
 import { BANKS, INSURERS } from '../categoryData.js'
 import { PRODUCT_GROUPS, PRODUCT_ICONS } from '../data/productCatalog.js'
 
+// Formatting the website understands in the banner text and guide sections
+const FORMAT_HINT = 'Leave a blank line between paragraphs. Start a line with "- " for a bullet point ("Label: text" makes the label bold). Put **two stars** around a line to make it a bold closing line.'
+
 const KIND_LABEL = { loan: 'Loans', insurance: 'Insurance' }
 const ICON_LABEL = { home: 'House', user: 'Person', briefcase: 'Briefcase', car: 'Car', shield: 'Shield', heart: 'Heart', percent: 'Percent', award: 'Award', clock: 'Clock', star: 'Star' }
 const ALL_PARTNERS = [...Object.values(BANKS), ...Object.values(INSURERS)]
@@ -261,7 +264,7 @@ function ProductEditor({ initial, onCancel, onSaved }) {
           <Field label="Banner title"><input required maxLength={90} value={p.heroTitle} onChange={set('heroTitle')} placeholder="e.g. Home Loans for" /></Field>
           <Field label="Highlighted words (gold)"><input maxLength={60} value={p.heroTitleEm} onChange={set('heroTitleEm')} placeholder="e.g. Your Dream Home" /></Field>
         </div>
-        <Field label={`Banner text (${p.heroDesc.length}/500)`}><textarea rows={3} maxLength={500} value={p.heroDesc} onChange={set('heroDesc')} /></Field>
+        <Field label={`Banner text (${p.heroDesc.length}/1000)`} hint={FORMAT_HINT}><textarea rows={5} maxLength={1000} value={p.heroDesc} onChange={set('heroDesc')} /></Field>
         <TextList label="Banner badges (up to 6)" items={p.badges} onChange={(v) => setVal('badges', v)} max={6} maxLength={40} placeholder="e.g. Doorstep service" />
       </section>
 
@@ -283,13 +286,14 @@ function ProductEditor({ initial, onCancel, onSaved }) {
       {/* 4. Guide */}
       <section className="adm-card adm-form">
         <h2 className="adm-subtitle">4. Guide sections</h2>
+        <p className="adm-field-hint">{FORMAT_HINT}</p>
         {p.guide.map((g, i) => (
           <div className="adm-product-block" key={i}>
             <div className="adm-product-block-head">
               <input value={g.heading} maxLength={120} onChange={(e) => setRow('guide', i, 'heading', e.target.value)} placeholder="Heading, e.g. How home loans work" aria-label={`Guide ${i + 1} heading`} />
               <button type="button" className="adm-icon-btn adm-danger" onClick={() => delRow('guide', i, { heading: '', body: '' })} aria-label="Remove section"><AdminIcon name="trash" /></button>
             </div>
-            <textarea rows={4} value={g.body} maxLength={2000} onChange={(e) => setRow('guide', i, 'body', e.target.value)} placeholder="Paragraph" aria-label={`Guide ${i + 1} text`} />
+            <textarea rows={8} value={g.body} maxLength={2000} onChange={(e) => setRow('guide', i, 'body', e.target.value)} placeholder="Paragraph" aria-label={`Guide ${i + 1} text`} />
           </div>
         ))}
         {p.guide.length < 8 && <button type="button" className="adm-btn adm-btn-ghost adm-add-row" onClick={() => addRow('guide', { heading: '', body: '' })}><AdminIcon name="plus" /> Add section</button>}

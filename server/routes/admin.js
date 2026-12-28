@@ -924,7 +924,7 @@ const productSchema = z.object({
   heroTag: txt(80),
   heroTitle: z.string().trim().min(2, 'Enter the banner title.').max(90),
   heroTitleEm: txt(60),
-  heroDesc: txt(500),
+  heroDesc: txt(1000),
   badges: txtList(6, 40),
   highlights: z.array(z.object({ label: txt(30), value: txt(30), suffix: txt(40) })).max(4).optional().default([])
     .transform((a) => a.filter((h) => h.label || h.value)),

@@ -136,6 +136,31 @@ async function main() {
   }
   await db.query("INSERT INTO settings (name, value) VALUES ('products_added', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify(added)])
 
+  // Rewritten page text in the defaults, copied to the live product once. Only if the page still has the
+  // original wording (checked on two fields), so text already changed in the admin portal is never overwritten.
+  const CONTENT_UPDATES = [
+    { id: 'pl-bl-2026-12', slug: '/personal-loan', was: { heroTitleEm: 'Life’s Big Moments', guide: 'What is a personal loan?' }, fields: ['heroTag', 'heroTitle', 'heroTitleEm', 'heroDesc', 'guide'] },
+    { id: 'pl-bl-2026-12', slug: '/business-loan', was: { heroTitleEm: 'Fuel Your Growth', guide: 'Choosing the right business loan' }, fields: ['guide'] },
+  ]
+  const [[updatesRow]] = await db.query("SELECT value FROM settings WHERE name = 'content_updates'")
+  const doneUpdates = updatesRow ? JSON.parse(updatesRow.value) : []
+  for (const u of CONTENT_UPDATES.filter((x) => !doneUpdates.includes(`${x.id}${x.slug}`))) {
+    const [[row]] = await db.query('SELECT id, data FROM products WHERE slug = ?', [u.slug])
+    const fresh = defaultProducts.find((p) => p.slug === u.slug)
+    if (row && fresh) {
+      const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data
+      if (data.heroTitleEm === u.was.heroTitleEm && data.guide?.[0]?.heading === u.was.guide) {
+        for (const f of u.fields) data[f] = fresh[f]
+        await db.query('UPDATE products SET data = ? WHERE id = ?', [JSON.stringify(data), row.id])
+        console.log(`✓ Updated the page text of ${u.slug}`)
+      } else {
+        console.log(`(kept ${u.slug}: its text was already changed in the admin portal)`)
+      }
+    }
+    doneUpdates.push(`${u.id}${u.slug}`)
+  }
+  await db.query("INSERT INTO settings (name, value) VALUES ('content_updates', ?) ON DUPLICATE KEY UPDATE value = VALUES(value)", [JSON.stringify(doneUpdates)])
+
   const [[{ n: postCount }]] = await db.query('SELECT COUNT(*) AS n FROM posts')
   if (postCount === 0) {
     for (const p of seedPosts) {
