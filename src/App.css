@@ -7876,3 +7876,65 @@ html.translated-ltr strong > .brand-keep:only-child {
 .category-hero .category-hero-desc .rich-tagline {
   color: var(--gold-300);
 }
+
+/* Guide boxes: show the first lines, "Read more" opens the rest smoothly */
+.guide-card {
+  align-self: start;
+}
+
+.guide-card-body {
+  position: relative;
+  overflow: hidden;
+  transition: max-height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.guide-card.is-long .guide-card-body::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 70px;
+  background: linear-gradient(to bottom, transparent, var(--card));
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.guide-card.is-open .guide-card-body::after {
+  opacity: 0;
+}
+
+.guide-card-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-text);
+  font: 700 13px 'Manrope', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-card-toggle:hover {
+  border-color: var(--gold-400);
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.guide-card-toggle svg {
+  transition: transform 0.35s ease;
+}
+
+.guide-card.is-open .guide-card-toggle svg {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-card-body,
+  .guide-card-toggle svg {
+    transition: none;
+  }
+}
