@@ -597,9 +597,10 @@ function useTeam() {
  * ("Label: text" shows the label in bold), and a line wrapped in **double stars** is a bold closing line.
  */
 // A guide box that shows its first lines and opens smoothly on "Read more".
-const GUIDE_CLOSED_HEIGHT = 230
+const GUIDE_CLOSED_HEIGHT = 156
 function GuideCard({ heading, body }) {
   const inner = useRef(null)
+  const card = useRef(null)
   const [full, setFull] = useState(0)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -611,16 +612,22 @@ function GuideCard({ heading, body }) {
     ro.observe(el)
     return () => ro.disconnect()
   }, [body])
-  const long = full > GUIDE_CLOSED_HEIGHT + 40
+  const long = full > GUIDE_CLOSED_HEIGHT + 30
   const height = !long ? 'none' : (open ? full : GUIDE_CLOSED_HEIGHT)
   return (
-    <article className={`guide-card${long ? ' is-long' : ''}${open ? ' is-open' : ''}`}>
+    <article ref={card} className={`guide-card${long ? ' is-long' : ''}${open ? ' is-open' : ''}`}>
       <h3>{heading}</h3>
       <div className="guide-card-body" style={{ maxHeight: height }}>
         <div ref={inner}><RichText text={body} /></div>
       </div>
       {long && (
-        <button type="button" className="guide-card-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="guide-card-toggle" aria-expanded={open} onClick={() => {
+          // keep the boxes beside this one at their current height while it is open
+          const others = [...(card.current?.parentElement?.children || [])].filter((el) => el !== card.current)
+          if (!open) others.forEach((el) => { if (!el.style.height) el.style.height = `${el.offsetHeight}px` })
+          else others.forEach((el) => { if (!el.classList.contains('is-open')) el.style.height = '' })
+          setOpen(!open)
+        }}>
           {open ? 'Show less' : 'Read more'}
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>

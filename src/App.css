@@ -7879,7 +7879,22 @@ html.translated-ltr strong > .brand-keep:only-child {
 
 /* Guide boxes: show the first lines, "Read more" opens the rest smoothly */
 .guide-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* while a box is open, the others keep their own height */
+.category-guide-grid:has(.guide-card.is-open) .guide-card {
   align-self: start;
+}
+
+.guide-card-toggle {
+  align-self: flex-start;
+  margin-top: auto !important;
+}
+
+.guide-card.is-long .guide-card-body {
+  margin-bottom: 14px;
 }
 
 .guide-card-body {
@@ -7908,7 +7923,6 @@ html.translated-ltr strong > .brand-keep:only-child {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 14px;
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
