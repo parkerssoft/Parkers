@@ -419,18 +419,9 @@ function EmiCalculatorPage() {
           <div className="eyebrow"><span></span> HOW IT WORKS</div>
           <h2>Understanding your <em>loan EMI</em></h2>
           <div className="category-guide-grid">
-            <article>
-              <h3>What is an EMI?</h3>
-              <p>An Equated Monthly Instalment (EMI) is the fixed amount you pay your lender every month until the loan is repaid. Each EMI has two parts: interest on the outstanding balance and repayment of principal. In the early years, a larger share of the EMI goes towards interest.</p>
-            </article>
-            <article>
-              <h3>How the EMI is calculated</h3>
-              <p>EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1), where P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly instalments. The calculator applies this formula instantly as you move the sliders.</p>
-            </article>
-            <article>
-              <h3>How to lower your EMI</h3>
-              <p>A longer tenure lowers the EMI but increases total interest. A larger down payment, a better credit score and comparing offers from several lenders can all reduce your cost. Parker’s advisors compare live offers from leading banks for you, free of charge.</p>
-            </article>
+            <GuideCard heading="What is an EMI?" body="An Equated Monthly Instalment (EMI) is the fixed amount you pay your lender every month until the loan is repaid. Each EMI has two parts: interest on the outstanding balance and repayment of principal. In the early years, a larger share of the EMI goes towards interest." />
+            <GuideCard heading="How the EMI is calculated" body="EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1), where P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly instalments. The calculator applies this formula instantly as you move the sliders." />
+            <GuideCard heading="How to lower your EMI" body="A longer tenure lowers the EMI but increases total interest. A larger down payment, a better credit score and comparing offers from several lenders can all reduce your cost. Parker’s advisors compare live offers from leading banks for you, free of charge." />
           </div>
           <p className="legal-updated" style={{ marginTop: 24 }}>Results are indicative. Your actual rate, EMI and eligibility are decided by the lender based on your profile.</p>
         </div>
