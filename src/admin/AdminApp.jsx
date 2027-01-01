@@ -37,7 +37,7 @@ export default function AdminApp() {
 
   const navigate = useCallback((to) => {
     window.history.pushState({}, '', to)
-    setPath(to)
+    setPath(to.split(/[?#]/)[0].replace(/\/+$/, '') || '/admin') // the page part only; ?status=new etc. is read by the page
     setNavOpen(false)
     window.scrollTo(0, 0)
   }, [])
