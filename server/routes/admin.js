@@ -70,6 +70,46 @@ adminRouter.post('/auth/password', wrap(async (req, res) => {
 // ---------------------------------------------------------------------------
 // Dashboard
 // ---------------------------------------------------------------------------
+// Website visitors (see POST /api/track). Days are in Indian time.
+const IST_TODAY = 'DATE(UTC_TIMESTAMP() + INTERVAL 330 MINUTE)'
+async function visitorStats() {
+  const [today] = await query(`SELECT DATE_FORMAT(${IST_TODAY}, '%Y-%m-%d') AS d`)
+  const [t] = await query(`
+    SELECT
+      COUNT(DISTINCT CASE WHEN day = ${IST_TODAY} THEN visitor_id END) AS today,
+      SUM(CASE WHEN day = ${IST_TODAY} THEN views ELSE 0 END) AS today_views,
+      COUNT(DISTINCT CASE WHEN day >= DATE_FORMAT(${IST_TODAY}, '%Y-%m-01') THEN visitor_id END) AS month,
+      SUM(CASE WHEN day >= DATE_FORMAT(${IST_TODAY}, '%Y-%m-01') THEN views ELSE 0 END) AS month_views,
+      COUNT(DISTINCT visitor_id) AS year,
+      SUM(views) AS year_views
+    FROM site_visits WHERE day >= DATE_FORMAT(${IST_TODAY}, '%Y-01-01')`)
+  const [{ all_time }] = await query('SELECT COUNT(DISTINCT visitor_id) AS all_time FROM site_visits')
+  const [{ month_leads }] = await query(
+    `SELECT COUNT(*) AS month_leads FROM leads WHERE created_at + INTERVAL 330 MINUTE >= DATE_FORMAT(${IST_TODAY}, '%Y-%m-01')`,
+  )
+  const rows = await query(
+    `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS day, COUNT(*) AS n FROM site_visits WHERE day >= ${IST_TODAY} - INTERVAL 13 DAY GROUP BY day`,
+  )
+  const sources = await query(
+    `SELECT COALESCE(source, 'Direct') AS label, COUNT(*) AS n FROM site_visits WHERE day >= ${IST_TODAY} - INTERVAL 29 DAY GROUP BY label ORDER BY n DESC LIMIT 8`,
+  )
+  const pages = await query(
+    `SELECT landing_page AS label, COUNT(*) AS n FROM site_visits WHERE day >= ${IST_TODAY} - INTERVAL 29 DAY AND landing_page IS NOT NULL GROUP BY label ORDER BY n DESC LIMIT 8`,
+  )
+  const days = []
+  const base = new Date(`${today.d}T00:00:00Z`)
+  for (let i = 13; i >= 0; i--) {
+    const key = new Date(base.getTime() - i * 86400000).toISOString().slice(0, 10)
+    days.push({ day: key, n: Number(rows.find((r) => r.day === key)?.n || 0) })
+  }
+  const n = (v) => Number(v || 0)
+  return {
+    today: n(t.today), todayViews: n(t.today_views), month: n(t.month), monthViews: n(t.month_views),
+    year: n(t.year), yearViews: n(t.year_views), allTime: n(all_time), monthLeads: n(month_leads),
+    days, sources: sources.map((s) => ({ label: s.label, n: Number(s.n) })), pages: pages.map((p) => ({ label: p.label, n: Number(p.n) })),
+  }
+}
+
 adminRouter.get('/dashboard', wrap(async (req, res) => {
   const [counts] = await query(`
     SELECT
@@ -94,7 +134,7 @@ adminRouter.get('/dashboard', wrap(async (req, res) => {
   const recent = await query('SELECT id, name, phone, product, city, status, created_at FROM leads ORDER BY id DESC LIMIT 6')
   const [posts] = await query("SELECT SUM(status='published') AS published, SUM(status='draft') AS drafts FROM posts")
   const num = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Number(v || 0)]))
-  res.json({ counts: num(counts), byStatus, byProduct, bySource, daily, recent, posts: num(posts), mailEnabled })
+  res.json({ counts: num(counts), byStatus, byProduct, bySource, daily, recent, posts: num(posts), mailEnabled, visitors: await visitorStats() })
 }))
 
 // ---------------------------------------------------------------------------

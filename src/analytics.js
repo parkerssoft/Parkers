@@ -53,8 +53,48 @@ export function initAnalytics() {
   }
 }
 
+// Our own visitor counter (Admin → Dashboard). A random ID kept in this browser tells repeat visits apart;
+// nothing personal is sent. Off on localhost and in the admin portal, like the rest of this file.
+const API_URL = (env.VITE_API_URL ?? '').replace(/\/$/, '')
+function visitorId() {
+  try {
+    let id = localStorage.getItem('parkers-vid')
+    if (!id || !/^[A-Za-z0-9_-]{16,40}$/.test(id)) {
+      const bytes = crypto.getRandomValues(new Uint8Array(16))
+      id = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+      localStorage.setItem('parkers-vid', id)
+    }
+    return id
+  } catch {
+    return null // storage blocked: not counted
+  }
+}
+
+function countVisit(path) {
+  if (!enabled || navigator.webdriver) return
+  const vid = visitorId()
+  if (!vid) return
+  let utm = null
+  let ref = null
+  try {
+    utm = JSON.parse(sessionStorage.getItem('parkers-utm') || '{}').utm_source || null
+    ref = sessionStorage.getItem('parkers-ref')
+  } catch { /* storage unavailable */ }
+  const body = JSON.stringify({ vid, path, ref, utm, mobile: window.matchMedia('(max-width: 768px)').matches })
+  const url = `${API_URL}/api/track`
+  try {
+    if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }))) return
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {})
+  } catch { /* counting is best-effort */ }
+}
+
 /** Call after the page title/SEO tags have been updated for the new route. */
+let lastPath = null
 export function trackPageView(path) {
+  // The page effect can run again for the same page (e.g. when the product list arrives): count it once
+  if (path === lastPath) return
+  lastPath = path
+  countVisit(path)
   if (!started) return
   if (GA4_ID && window.gtag) {
     window.gtag('event', 'page_view', { page_path: path, page_location: window.location.href, page_title: document.title })

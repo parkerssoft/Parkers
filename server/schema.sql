@@ -201,3 +201,15 @@ CREATE TABLE IF NOT EXISTS products (
   UNIQUE KEY uq_products_slug (slug),
   INDEX idx_products_order (is_active, kind, sort_order)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Website visitors: one row per visitor (random browser ID, no personal data) per day, days in Indian time
+CREATE TABLE IF NOT EXISTS site_visits (
+  day DATE NOT NULL,
+  visitor_id VARCHAR(40) NOT NULL,
+  views INT UNSIGNED NOT NULL DEFAULT 1,
+  landing_page VARCHAR(255) NULL,
+  source VARCHAR(120) NULL,
+  device ENUM('mobile', 'desktop') NULL,
+  PRIMARY KEY (day, visitor_id),
+  INDEX idx_site_visits_visitor (visitor_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

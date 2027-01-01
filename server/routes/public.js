@@ -40,6 +40,42 @@ const leadLimiter = rateLimit({
   message: { message: 'Too many requests. Please call us on +91 83590 77000.' },
 })
 
+// ---------------------------------------------------------------------------
+// Visitor counter (admin dashboard): one row per browser per day, no personal data, bots left out
+// ---------------------------------------------------------------------------
+const visitLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message: { ok: false } })
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp|telegram|monitor|curl|wget|python|axios|node-fetch|go-http/i
+const SEARCH_HOSTS = [['google.', 'Google'], ['bing.', 'Bing'], ['yahoo.', 'Yahoo'], ['duckduckgo.', 'DuckDuckGo'], ['facebook.', 'Facebook'], ['fb.', 'Facebook'], ['instagram.', 'Instagram'], ['linkedin.', 'LinkedIn'], ['lnkd.in', 'LinkedIn'], ['t.co', 'X (Twitter)'], ['twitter.', 'X (Twitter)'], ['x.com', 'X (Twitter)'], ['youtube.', 'YouTube'], ['whatsapp.', 'WhatsApp'], ['chatgpt.', 'ChatGPT']]
+
+function visitSource(utm, referrer) {
+  if (utm) return String(utm).slice(0, 120)
+  if (!referrer) return 'Direct'
+  let host
+  try { host = new URL(referrer).hostname.replace(/^www\./, '').toLowerCase() } catch { return 'Direct' }
+  if (host.endsWith('parkersconsultings.com')) return 'Direct'
+  const known = SEARCH_HOSTS.find(([k]) => host.includes(k))
+  return known ? known[1] : host.slice(0, 120)
+}
+
+publicRouter.post('/track', visitLimiter, async (req, res) => {
+  res.status(204).end() // the visitor never waits on this
+  try {
+    const { vid, path: page, ref, utm, mobile } = req.body || {}
+    if (typeof vid !== 'string' || !/^[A-Za-z0-9_-]{16,40}$/.test(vid)) return
+    if (BOT_UA.test(req.get('user-agent') || '')) return
+    const landing = typeof page === 'string' && page.startsWith('/') && !page.startsWith('/admin') ? page.slice(0, 255) : null
+    if (!landing) return
+    await query(
+      `INSERT INTO site_visits (day, visitor_id, views, landing_page, source, device)
+       VALUES (DATE(UTC_TIMESTAMP() + INTERVAL 330 MINUTE), ?, 1, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE views = views + 1`,
+      [vid, landing, visitSource(typeof utm === 'string' ? utm : null, typeof ref === 'string' ? ref : null), mobile ? 'mobile' : 'desktop'],
+    )
+  } catch (err) {
+    console.error('Visit count failed:', err.message)
+  }
+})
+
 publicRouter.post('/leads', leadLimiter, async (req, res, next) => {
   try {
     const parsed = leadSchema.safeParse(req.body || {})

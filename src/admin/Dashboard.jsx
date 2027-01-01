@@ -30,6 +30,9 @@ export default function Dashboard({ navigate }) {
         <Notice tone="error">{counts.email_failed} enquiry email(s) failed to send. Open the lead and use “Resend email”, or check Settings → Test email.</Notice>
       )}
 
+      {data.visitors && <Visitors v={data.visitors} />}
+
+      <h2 className="adm-section-title">Enquiries (leads)</h2>
       <div className="adm-stats">
         <Stat label="New today" value={counts.today} />
         <Stat label="Last 7 days" value={counts.last7} />
@@ -81,11 +84,43 @@ export default function Dashboard({ navigate }) {
   )
 }
 
-function Stat({ label, value, sub, href, onClick }) {
+const views = (n) => `${Number(n || 0).toLocaleString('en-IN')} page view${n === 1 ? '' : 's'}`
+
+/** Website visitors: today / this month / this year, visits per day, where they come from, first page seen. */
+function Visitors({ v }) {
+  const rate = v.month ? ((v.monthLeads / v.month) * 100) : 0
+  const days = v.days.map((d) => ({ key: d.day, date: new Date(`${d.day}T00:00:00Z`), n: d.n }))
+  return (
+    <>
+      <h2 className="adm-section-title">Website visitors <small>days in Indian time · bots not counted</small></h2>
+      <div className="adm-stats adm-stats-5">
+        <Stat label="Visitors today" value={v.today} sub={views(v.todayViews)} />
+        <Stat label="Visitors this month" value={v.month} sub={views(v.monthViews)} />
+        <Stat label="Visitors this year" value={v.year} sub={views(v.yearViews)} />
+        <Stat label="Visitors (all time)" value={v.allTime} sub="since counting started" />
+        <Stat label="Visitors who enquired" value={null} display={v.month ? `${rate.toFixed(rate < 10 ? 1 : 0)}%` : '–'} sub={`${v.monthLeads} enquiries this month`} />
+      </div>
+      <div className="adm-grid-2">
+        <section className="adm-card">
+          <h2 className="adm-subtitle">Visitors per day <small>last 14 days</small></h2>
+          <DailyBars prepared={days} noun="visitors" empty="No visitors counted yet. Numbers start from the day this update went live." />
+        </section>
+        <section className="adm-card">
+          <h2 className="adm-subtitle">Where visitors come from <small>last 30 days</small></h2>
+          <HBars rows={v.sources} />
+          <h2 className="adm-subtitle adm-subtitle-gap">First page they opened <small>last 30 days</small></h2>
+          <HBars rows={v.pages.map((p) => ({ ...p, label: p.label === '/' ? 'Home page' : p.label }))} />
+        </section>
+      </div>
+    </>
+  )
+}
+
+function Stat({ label, value, display, sub, href, onClick }) {
   const body = (
     <>
       <small>{label}</small>
-      <b>{Number(value || 0).toLocaleString('en-IN')}</b>
+      <b>{display ?? Number(value || 0).toLocaleString('en-IN')}</b>
       {sub && <span>{sub}</span>}
     </>
   )
@@ -93,10 +128,10 @@ function Stat({ label, value, sub, href, onClick }) {
 }
 
 /** Single-series column chart: one bar per day, value on hover and on the tallest bar. */
-function DailyBars({ daily }) {
-  const days = []
+function DailyBars({ daily = [], prepared, noun = 'enquiries', empty = 'No enquiries in the last 14 days.' }) {
+  const days = prepared ? [...prepared] : []
   const today = new Date()
-  for (let i = 13; i >= 0; i--) {
+  for (let i = 13; i >= 0 && !prepared; i--) {
     const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i))
     const key = d.toISOString().slice(0, 10)
     const found = daily.find((r) => new Date(r.day).toISOString().slice(0, 10) === key)
@@ -104,16 +139,16 @@ function DailyBars({ daily }) {
   }
   const max = Math.max(1, ...days.map((d) => d.n))
   const total = days.reduce((s, d) => s + d.n, 0)
-  if (!total) return <Empty>No enquiries in the last 14 days.</Empty>
+  if (!total) return <Empty>{empty}</Empty>
   const peak = days.reduce((a, b) => (b.n > a.n ? b : a))
 
   return (
-    <div className="adm-colchart" role="img" aria-label={`Enquiries per day over the last 14 days, ${total} in total`}>
+    <div className="adm-colchart" role="img" aria-label={`${noun} per day over the last 14 days, ${total} in total`}>
       <div className="adm-colchart-plot">
         {days.map((d) => {
           const label = d.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
           return (
-            <div className="adm-col" key={d.key} tabIndex={0} aria-label={`${label}: ${d.n} enquiries`}>
+            <div className="adm-col" key={d.key} tabIndex={0} aria-label={`${label}: ${d.n} ${noun}`}>
               <span className="adm-col-tip">{label}: <b>{d.n}</b></span>
               <span className="adm-col-bar" style={{ height: `${(d.n / max) * 100}%` }}>
                 {d === peak && <span className="adm-col-label">{d.n}</span>}
